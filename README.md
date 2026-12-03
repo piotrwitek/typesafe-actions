@@ -72,22 +72,19 @@ _Found it useful? Want more updates?_
 
 
 - [Installation](#installation)
-- [Tutorial v4 (v5 is WIP #188)](#tutorial-v4-v5-is-wip-188)
-  - [Constants](#constants)
-  - [Actions](#actions)
-    - [1. Basic actions](#1-basic-actions)
-    - [2. FSA compliant actions](#2-fsa-compliant-actions)
-    - [3. Custom actions (non-standard use-cases)](#3-custom-actions-non-standard-use-cases)
-  - [Action Helpers](#action-helpers)
-    - [Using action-creators instances instead of type-constants](#using-action-creators-instances-instead-of-type-constants)
-    - [Using regular type-constants](#using-regular-type-constants)
-  - [Reducers](#reducers)
-    - [Extending internal types to enable type-free syntax with `createReducer`](#extending-internal-types-to-enable-type-free-syntax-with-createreducer)
-    - [Using createReducer API with type-free syntax](#using-createreducer-api-with-type-free-syntax)
-    - [Alternative usage with regular switch reducer](#alternative-usage-with-regular-switch-reducer)
-  - [Async-Flows](#async-flows)
-    - [With `redux-observable` epics](#with-redux-observable-epics)
-    - [With `redux-saga` sagas](#with-redux-saga-sagas)
+- [Tutorial v5](#tutorial-v5)
+  - [Choose your path](#choose-your-path)
+  - [Path A: With type constants](#path-a-with-type-constants)
+    - [1. Define the type constants](#1-define-the-type-constants)
+    - [2. Create the actions](#2-create-the-actions)
+    - [3. Handle the actions in a reducer](#3-handle-the-actions-in-a-reducer)
+    - [4. Handle async flows with `redux-observable`](#4-handle-async-flows-with-redux-observable)
+  - [Path B: Without type constants (action-creators + type helpers)](#path-b-without-type-constants-action-creators--type-helpers)
+    - [1. Create the actions](#1-create-the-actions-1)
+    - [2. Collect the action types with type helpers](#2-collect-the-action-types-with-type-helpers)
+    - [3. Handle the actions in a reducer](#3-handle-the-actions-in-a-reducer-1)
+    - [4. Handle async flows](#4-handle-async-flows)
+  - [Which path should I choose?](#which-path-should-i-choose)
 - [API Docs v4 (v5 is WIP #189)](#api-docs-v4-v5-is-wip-189)
   - [Action-Creators API](#action-creators-api)
     - [`action`](#action)
@@ -138,359 +135,380 @@ yarn add typesafe-actions
 
 ---
 
-## Tutorial v4 (v5 is WIP [#188](https://github.com/piotrwitek/typesafe-actions/issues/188))
+## Tutorial v5
 
-To showcase the flexibility and the power of the **type-safety** provided by this library, let's build the most common parts of a typical todo-app using a Redux architecture:
+To showcase the flexibility and the power of the **type-safety** provided by this library, let's build the most common parts of a typical todo-app using a Redux architecture.
 
-> **WARNING**  
-> Please make sure that you are familiar with the following concepts of programming languages to be able to follow along: [Type Inference](https://www.typescriptlang.org/docs/handbook/type-inference.html), [Control flow analysis](https://github.com/Microsoft/TypeScript/wiki/What%27s-new-in-TypeScript#control-flow-based-type-analysis), [Tagged union types](https://github.com/Microsoft/TypeScript/wiki/What%27s-new-in-TypeScript#tagged-union-types), [Generics](https://www.typescriptlang.org/docs/handbook/generics.html) and [Advanced Types](https://www.typescriptlang.org/docs/handbook/advanced-types.html).
-
-[⇧ back to top](#table-of-contents)
-
-### Constants
-
-> **RECOMMENDATION:**  
-> When using `typesafe-actions` in your project you won't need to export and reuse **string constants**. It's because **action-creators** created by this library have static property with **action type** that you can easily access using **actions-helpers** and then use it in reducers, epics, sagas, and basically any other place. This will simplify your codebase and remove some boilerplate code associated with the usage of **string constants**. Check our `/codesandbox` application to learn some best-practices to create such codebase.
-
-**Limitations of TypeScript when working with string constants** - when using **string constants** as action `type` property, please make sure to use **simple string literal assignment with const**. This limitation is coming from the type-system, because all the **dynamic string operations** (e.g. string concatenation, template strings and also object used as a map) will widen the literal type to its super-type, `string`. As a result this will break contextual typing for **action** object in reducer cases.
-
-```ts
-// Example file: './constants.ts'
-
-// WARNING: Incorrect usage
-export const ADD = prefix + 'ADD'; // => string
-export const ADD = `${prefix}/ADD`; // => string
-export default {
-   ADD: '@prefix/ADD', // => string
-}
-
-// Correct usage
-export const ADD = '@prefix/ADD'; // => '@prefix/ADD'
-export const TOGGLE = '@prefix/TOGGLE'; // => '@prefix/TOGGLE'
-export default ({
-  ADD: '@prefix/ADD', // => '@prefix/ADD'
-} as const) // working in TS v3.4 and above => https://github.com/Microsoft/TypeScript/pull/29510
-```
+> **WARNING**
+> Please make sure that you are familiar with the following concepts of programming languages to be able to follow along: [Type Inference](https://www.typescriptlang.org/docs/handbook/type-inference.html), [Control flow analysis](https://github.com/Microsoft/TypeScript/wiki/What's-new-in-TypeScript#control-flow-based-type-analysis), [Tagged union types](https://github.com/Microsoft/TypeScript/wiki/What's-new-in-TypeScript#tagged-union-types), [Generics](https://www.typescriptlang.org/docs/handbook/generics.html) and [Advanced Types](https://www.typescriptlang.org/docs/handbook/advanced-types.html).
 
 [⇧ back to top](#table-of-contents)
 
-### Actions
+### Choose your path
 
-Different projects have different needs, and conventions vary across teams, and this is why `typesafe-actions` was designed with flexibility in mind. It provides three different major styles so you can choose whichever would be the best fit for your team.
+There are two equally supported ways of using `typesafe-actions`, and this tutorial lets you follow the one that fits your project:
 
-#### 1. Basic actions
-`action` and `createAction` are creators that can create **actions** with predefined properties ({ type, payload, meta }). This makes them concise but also opinionated.
- 
-Important property is that resulting **action-creator** will have a variadic number of arguments and preserve their semantic names `(id, title, amount, etc...)`.
+- **Path A — with type constants.** The classic Redux style: action types are declared once as string constants and referenced everywhere. Choose it if your codebase already uses type constants, or if you are migrating an existing Redux app step by step.
+- **Path B — without type constants (recommended).** Action types live only on the action-creators themselves, and **type helpers** derive everything else from them. Less boilerplate, nothing to keep in sync by hand. Choose it for new projects.
 
-These two creators are very similar and the only real difference is that `action` **WILL NOT WORK** with **action-helpers**.
+Both paths build exactly the same todo feature — adding, toggling and asynchronously fetching todos — so you can compare them step by step. Each path lives in its own feature folder and shares only this data model:
 
 ```ts
-import { action, createAction } from 'typesafe-actions';
-
-export const add = (title: string) => action('todos/ADD', { id: cuid(), title, completed: false });
-// add: (title: string) => { type: "todos/ADD"; payload: { id: string, title: string, completed: boolean; }; }
-
-export const add = createAction('todos/ADD', action => {
-  // Note: "action" callback does not need "type" parameter
-  return (title: string) => action({ id: cuid(), title, completed: false });
-});
-// add: (title: string) => { type: "todos/ADD"; payload: { id: string, title: string, completed: boolean; }; }
-```
-
-#### 2. FSA compliant actions
-This style is aligned with [Flux Standard Action](https://github.com/redux-utilities/flux-standard-action), so your **action** object shape is constrained to `({ type, payload, meta, error })`. It is using **generic type arguments** for `meta` and `payload` to simplify creation of type-safe action-creators.
-
-It is important to notice that in the resulting **action-creator** arguments are also constrained to the predefined: `(payload, meta)`, making it the most opinionated creator.
-
-> **TIP**: This creator is the most compatible with `redux-actions` in case you are migrating.
-
-```ts
-import { createStandardAction } from 'typesafe-actions';
-
-export const toggle = createStandardAction('todos/TOGGLE')<string>();
-// toggle: (payload: string) => { type: "todos/TOGGLE"; payload: string; }
-
-export const add = createStandardAction('todos/ADD').map(
-  (title: string) => ({
-    payload: { id: cuid(), title, completed: false },
-  })
-);
-// add: (payload: string) => { type: "todos/ADD"; payload: { id: string, title: string, completed: boolean; }; }
-```
-
-#### 3. Custom actions (non-standard use-cases)
-
-This approach will give us the most flexibility of all creators, providing a variadic number of named parameters and custom properties on **action** object to fit all the custom use-cases.
-
-```ts
-import { createCustomAction } from 'typesafe-actions';
-
-const add = createCustomAction('todos/ADD', type => {
-  return (title: string) => ({ type, id: cuid(), title, completed: false });
-});
-// add: (title: string) => { type: "todos/ADD"; id: string; title: string; completed: boolean; }
-```
-
-> **TIP**: For more examples please check the [API Docs](#table-of-contents).
-
-> **RECOMMENDATION**  
-> Common approach is to create a `RootAction` in the central point of your redux store - it will represent all possible action types in your application. You can even merge it with third-party action types as shown below to make your model complete.
-
-```ts
-// types.d.ts
-// example of including `react-router` actions in `RootAction`
-import { RouterAction, LocationChangeAction } from 'react-router-redux';
-import { TodosAction } from '../features/todos';
-
-type ReactRouterAction = RouterAction | LocationChangeAction;
-
-export type RootAction =
-  | ReactRouterAction
-  | TodosAction;
-```
-
-[⇧ back to top](#table-of-contents)
-
-### Action Helpers
-
-Now I want to show you **action-helpers** and explain their use-cases. We're going to implement a side-effect responsible for showing a success toast when user adds a new todo.
-
-Important thing to notice is that all these helpers are acting as a **type-guard** so they'll narrow **tagged union type** (`RootAction`) to a specific action type that we want.
-
-#### Using action-creators instances instead of type-constants
-
-Instead of **type-constants** we can use **action-creators** instance to match specific actions in reducers and epics cases. It works by adding a static property on **action-creator** instance which contains the `type` string. 
-
-The most common one is `getType`, which is useful for regular reducer switch cases:
-
-```ts
-  switch (action.type) {
-    case getType(todos.add):
-      // below action type is narrowed to: { type: "todos/ADD"; payload: Todo; }
-      return [...state, action.payload];
-    ...
-```
-
-Then we have the `isActionOf` helper which accept **action-creator** as first parameter matching actions with corresponding type passed as second parameter (it's a curried function).
-
-```ts
-// epics.ts
-import { isActionOf } from 'typesafe-actions';
-
-import { add } from './actions';
-
-const addTodoToast: Epic<RootAction, RootAction, RootState, Services> = (action$, state$, { toastService }) =>
-  action$.pipe(
-    filter(isActionOf(add)),
-    tap(action => { // here action type is narrowed to: { type: "todos/ADD"; payload: Todo; }
-      toastService.success(...);
-    })
-    ...
-    
-  // Works with multiple actions! (with type-safety up to 5)
-  action$.pipe(
-    filter(isActionOf([add, toggle])) // here action type is narrowed to a smaller union:
-    // { type: "todos/ADD"; payload: Todo; } | { type: "todos/TOGGLE"; payload: string; }
-```
-
-#### Using regular type-constants
-Alternatively if your team prefers to use regular **type-constants** you can still do that.
-
-We have an equivalent helper (`isOfType`) which accept **type-constants** as parameter providing the same functionality.
-
-```ts
-// epics.ts
-import { isOfType } from 'typesafe-actions';
-
-import { ADD } from './constants';
-
-const addTodoToast: Epic<RootAction, RootAction, RootState, Services> = (action$, state$, { toastService }) =>
-  action$.pipe(
-    filter(isOfType(ADD)),
-    tap(action => { // here action type is narrowed to: { type: "todos/ADD"; payload: Todo; }
-    ...
-    
-  // Works with multiple actions! (with type-safety up to 5)
-  action$.pipe(
-    filter(isOfType([ADD, TOGGLE])) // here action type is narrowed to a smaller union:
-    // { type: "todos/ADD"; payload: Todo; } | { type: "todos/TOGGLE"; payload: string; }
-```
-
-> **TIP:** you can use action-helpers with other types of conditional statements.
-
-```ts
-import { isActionOf, isOfType } from 'typesafe-actions';
-
-if (isActionOf(actions.add, action)) {
-  // here action is narrowed to: { type: "todos/ADD"; payload: Todo; }
-}
-// or with type constants
-if (isOfType(types.ADD, action)) {
-  // here action is narrowed to: { type: "todos/ADD"; payload: Todo; }
+// models.ts
+export interface Todo {
+  id: string;
+  title: string;
+  completed: boolean;
 }
 ```
 
-[⇧ back to top](#table-of-contents)
-
-### Reducers
-
-#### Extending internal types to enable type-free syntax with `createReducer`
-
-We can extend internal types of `typesafe-actions` module with `RootAction` definition of our application so that you don't need to pass generic type arguments with `createReducer` API:
-
-```ts
-// types.d.ts
-import { ActionType } from 'typesafe-actions';
-
-export type RootAction = ActionType<typeof import('./actions').default>;
-
-declare module 'typesafe-actions' {
-  interface Types {
-    RootAction: RootAction;
-  }
-}
-
-// now you can use
-createReducer(...)
-// instead of
-createReducer<State, Action>(...)
-```
-
-#### Using createReducer API with type-free syntax
-
-We can prevent a lot of boilerplate code and type errors using this powerful and completely typesafe API.
-
-Using handleAction chain API:
-```ts
-// using action-creators
-const counterReducer = createReducer(0)
-  // state and action type is automatically inferred and return type is validated to be exact type
-  .handleAction(add, (state, action) => state + action.payload)
-  .handleAction(add, ... // <= error is shown on duplicated or invalid actions
-  .handleAction(increment, (state, _) => state + 1)
-  .handleAction(... // <= error is shown when all actions are handled
-  
-  // or handle multiple actions using array
-  .handleAction([add, increment], (state, action) =>
-    state + (action.type === 'ADD' ? action.payload : 1)
-  );
-
-// all the same scenarios are working when using type-constants
-const counterReducer = createReducer(0)
-  .handleAction('ADD', (state, action) => state + action.payload)
-  .handleAction('INCREMENT', (state, _) => state + 1);
-  
-counterReducer(0, add(4)); // => 4
-counterReducer(0, increment()); // => 1
-```
-
-#### Alternative usage with regular switch reducer
-
-First we need to start by generating a **tagged union type** of actions (`TodosAction`). It's very easy to do by using `ActionType` **type-helper**.
-
-```ts
-import { ActionType } from 'typesafe-actions';
-
-import * as todos from './actions';
-export type TodosAction = ActionType<typeof todos>;
-```
-
-Now we define a regular reducer function by annotating `state` and `action` arguments with their respective types (`TodosAction` for action type).
-
-```ts
-export default (state: Todo[] = [], action: TodosAction) => {
-```
-
-Now in the switch cases we can use the `type` property of action to narrowing the union type of `TodosAction` to an action that is corresponding to that type.
-
-```ts
-  switch (action.type) {
-    case getType(add):
-      // below action type is narrowed to: { type: "todos/ADD"; payload: Todo; }
-      return [...state, action.payload];
-    ...
-```
+> **TIP:** You can also mix both paths in one codebase — they interoperate, because in the end every action is just an object with a `type` property.
 
 [⇧ back to top](#table-of-contents)
 
-### Async-Flows
+### Path A: With type constants
 
-#### With `redux-observable` epics
+#### 1. Define the type constants
 
-To handle an async-flow of http request lets implement an `epic`. The `epic` will call a remote API using an injected `todosApi` client, which will return a Promise that we'll need to handle by using three different actions that correspond to triggering, success and failure.
+Start by declaring every action type of the feature as a string constant:
 
-To help us simplify the creation process of necessary action-creators, we'll use `createAsyncAction` function providing us with a nice common interface object `{ request: ... , success: ... , failure: ... }` that will nicely fit with the functional API of `RxJS`.
-This will mitigate **redux verbosity** and greatly reduce the maintenance cost of type annotations for **actions** and **action-creators** that would otherwise be written explicitly.
+```ts
+// constants.ts
+export const ADD = 'todos/ADD';
+export const TOGGLE = 'todos/TOGGLE';
+export const FETCH_REQUEST = 'todos/FETCH_REQUEST';
+export const FETCH_SUCCESS = 'todos/FETCH_SUCCESS';
+export const FETCH_FAILURE = 'todos/FETCH_FAILURE';
+```
+
+> **WARNING — Limitations of TypeScript when working with string constants**
+> When using **string constants** as the action `type` property, please make sure to use **simple string literal assignment with const**, as above. This limitation is coming from the type-system, because all the **dynamic string operations** (e.g. string concatenation, template strings and also object used as a map) will widen the literal type to its super-type, `string`. As a result this will break contextual typing for the **action** object in reducer cases.
+
+#### 2. Create the actions
+
+Hand-write the action-creators with the `action` helper, and use `createAsyncAction` to generate the three creators of an async flow (`request`, `success`, `failure`) from the same constants:
 
 ```ts
 // actions.ts
-import { createAsyncAction } from 'typesafe-actions';
+import { action, createAsyncAction } from 'typesafe-actions';
 
-const fetchTodosAsync = createAsyncAction(
-  'FETCH_TODOS_REQUEST',
-  'FETCH_TODOS_SUCCESS',
-  'FETCH_TODOS_FAILURE',
-  'FETCH_TODOS_CANCEL'
-)<string, Todo[], Error, string>();
+import { Todo } from '../models';
+import * as types from './constants';
 
+export const add = (id: string, title: string) =>
+  action(types.ADD, { id, title, completed: false });
+
+export const toggle = (id: string) => action(types.TOGGLE, id);
+
+export const fetchTodosAsync = createAsyncAction(
+  types.FETCH_REQUEST,
+  types.FETCH_SUCCESS,
+  types.FETCH_FAILURE
+)<undefined, Todo[], Error>();
+
+export type TodosAction =
+  | ReturnType<typeof add>
+  | ReturnType<typeof toggle>
+  | ReturnType<typeof fetchTodosAsync.request>
+  | ReturnType<typeof fetchTodosAsync.success>
+  | ReturnType<typeof fetchTodosAsync.failure>;
+```
+
+Notice the last part: a **tagged union type** of all actions of this feature, assembled from the `ReturnType` of each creator. Reducers and epics below use it to narrow every action to its exact shape.
+
+> **RECOMMENDATION**
+> A common approach is to create a `RootAction` type in the central point of your redux store — it will represent all possible action types in your application, merged from the action unions of every feature.
+
+#### 3. Handle the actions in a reducer
+
+With a union type in place, a classic `switch` reducer is fully type-safe: in each `case` the action is narrowed to the single member of the union matching the constant.
+
+```ts
+// reducer.ts
+import { createReducer } from 'typesafe-actions';
+
+import { Todo } from '../models';
+import { TodosAction } from './actions';
+import * as types from './constants';
+
+// Classic switch reducer — the action union is narrowed by the `type` tag
+export function todosReducer(state: Todo[] = [], action: TodosAction): Todo[] {
+  switch (action.type) {
+    case types.ADD:
+      return [...state, action.payload];
+    case types.TOGGLE:
+      return state.map(todo =>
+        todo.id === action.payload
+          ? { ...todo, completed: !todo.completed }
+          : todo
+      );
+    case types.FETCH_SUCCESS:
+      return action.payload;
+    default:
+      return state;
+  }
+}
+
+// The same reducer built with `createReducer` and its `handleType` API,
+// which also accepts plain type constants
+export const todosReducerWithCreateReducer = createReducer<Todo[], TodosAction>(
+  []
+)
+  .handleType(types.ADD, (state, action) => [...state, action.payload])
+  .handleType(types.TOGGLE, (state, action) =>
+    state.map(todo =>
+      todo.id === action.payload
+        ? { ...todo, completed: !todo.completed }
+        : todo
+    )
+  )
+  .handleType(types.FETCH_SUCCESS, (state, action) => action.payload);
+```
+
+#### 4. Handle async flows with `redux-observable`
+
+To handle the async flow of an HTTP request let's implement an `epic`. The epic will call a remote API using an injected `todosApi` client, and dispatch the `success` or `failure` action of `fetchTodosAsync` depending on the result.
+
+The `isOfType` **action-helper** matches actions by their type constant and acts as a **type-guard**, narrowing the action union for everything downstream:
+
+```ts
 // epics.ts
-import { fetchTodosAsync } from './actions';
+import { Epic } from 'redux-observable';
+import { from, of } from 'rxjs';
+import { catchError, filter, map, switchMap } from 'rxjs/operators';
+import { isOfType } from 'typesafe-actions';
 
-const fetchTodosFlow: Epic<RootAction, RootAction, RootState, Services> = (action$, state$, { todosApi }) =>
+import { Todo } from '../models';
+import { fetchTodosAsync, TodosAction } from './actions';
+import * as types from './constants';
+
+export interface RootState {
+  todos: Todo[];
+}
+
+export interface Services {
+  todosApi: { getAll: () => Promise<Todo[]> };
+}
+
+export const fetchTodosEpic: Epic<
+  TodosAction,
+  TodosAction,
+  RootState,
+  Services
+> = (action$, state$, { todosApi }) =>
   action$.pipe(
-    filter(isActionOf(fetchTodosAsync.request)),
-    switchMap(action =>
-      from(todosApi.getAll(action.payload)).pipe(
+    filter(isOfType(types.FETCH_REQUEST)),
+    switchMap(() =>
+      from(todosApi.getAll()).pipe(
         map(fetchTodosAsync.success),
-        catchError((message: string) => of(fetchTodosAsync.failure(message))),
-        takeUntil(action$.pipe(filter(isActionOf(fetchTodosAsync.cancel)))),
+        catchError((error: Error) => of(fetchTodosAsync.failure(error)))
       )
     )
   );
 ```
 
-#### With `redux-saga` sagas
-With sagas it's not possible to achieve the same degree of type-safety as with epics because of limitations coming from `redux-saga` API design.
+> **TIP:** `isOfType` also accepts an array of constants, e.g. `isOfType([types.ADD, types.TOGGLE])`, and works in any conditional statement, not only in epics.
 
-Typescript issues:
-- [Typescript does not currently infer types resulting from a `yield` statement](https://github.com/Microsoft/TypeScript/issues/2983) so you have to manually assert the type  e.g. `const response: Todo[] = yield call(...`
+[⇧ back to top](#table-of-contents)
 
-*Here is the latest recommendation although it's not fully optimal. If you managed to cook something better, please open an issue to share your finding with us.*
+### Path B: Without type constants (action-creators + type helpers)
+
+#### 1. Create the actions
+
+In this path there is no constants file at all. Each action type is written exactly once — inside `createAction` — and the creator itself becomes the single source of truth:
 
 ```ts
-import { createAsyncAction, createReducer } from 'typesafe-actions';
-import { put, call, takeEvery, all } from 'redux-saga/effects';
+// actions.ts
+import { createAction, createAsyncAction } from 'typesafe-actions';
 
-// Create the set of async actions
-const fetchTodosAsync = createAsyncAction(
-  'FETCH_TODOS_REQUEST',
-  'FETCH_TODOS_SUCCESS',
-  'FETCH_TODOS_FAILURE'
-)<string, Todo[], Error>();
+import { Todo } from '../models';
 
-// Handle request saga
-function* addTodoSaga(action: ReturnType<typeof fetchTodosAsync.request>): Generator {
+let nextTodoId = 0;
+const createTodoId = () => (nextTodoId++).toString();
+
+export const add = createAction('todos/ADD', (title: string) => ({
+  id: createTodoId(),
+  title,
+  completed: false,
+}))();
+
+export const toggle = createAction('todos/TOGGLE')<string>();
+
+export const fetchTodosAsync = createAsyncAction(
+  'todos/FETCH_REQUEST',
+  'todos/FETCH_SUCCESS',
+  'todos/FETCH_FAILURE'
+)<undefined, Todo[], Error>();
+```
+
+Two flavours of `createAction` are shown: with a **payload creator** function (`add` — the creator's arguments and the payload shape are both derived from it), and with a **payload type argument** only (`toggle`). Calling the returned builder with `()` produces the final action-creator.
+
+#### 2. Collect the action types with type helpers
+
+Because every action type is stored on its creator, the union of all actions can be **derived** instead of written by hand — that is what the `ActionType` **type-helper** does:
+
+```ts
+// types.ts
+import { ActionType } from 'typesafe-actions';
+
+import { Todo } from '../models';
+import * as actions from './actions';
+
+export type RootAction = ActionType<typeof actions>;
+
+export interface RootState {
+  todos: Todo[];
+}
+
+// Extending the internal `Types` interface enables the type-free syntax
+// of the `createReducer` API — you will not need to pass any generics
+declare module 'typesafe-actions' {
+  interface Types {
+    RootAction: RootAction;
+  }
+}
+```
+
+Adding a new action-creator to `actions.ts` automatically adds it to `RootAction` — there is no union type to update manually.
+
+#### 3. Handle the actions in a reducer
+
+With the `Types` extension above, `createReducer` knows your `RootAction`, so its chain API is completely type-free: `handleAction` takes the action-creator itself, and both `state` and `action` types are inferred and validated for you.
+
+```ts
+// reducer.ts
+import { createReducer, getType } from 'typesafe-actions';
+
+import { Todo } from '../models';
+import { add, fetchTodosAsync, toggle } from './actions';
+import { RootAction } from './types';
+
+// Type-free `createReducer` API — state and action types are inferred
+// from the action-creators passed to `handleAction`
+export const todosReducer = createReducer<Todo[]>([])
+  .handleAction(add, (state, action) => [...state, action.payload])
+  .handleAction(toggle, (state, action) =>
+    state.map(todo =>
+      todo.id === action.payload
+        ? { ...todo, completed: !todo.completed }
+        : todo
+    )
+  )
+  .handleAction(fetchTodosAsync.success, (state, action) => action.payload);
+
+// The same logic as a classic switch reducer — `getType` reads the type
+// constant stored on the action-creator, so no string is ever repeated
+export function todosReducerWithSwitch(
+  state: Todo[] = [],
+  action: RootAction
+): Todo[] {
+  switch (action.type) {
+    case getType(add):
+      return [...state, action.payload];
+    case getType(toggle):
+      return state.map(todo =>
+        todo.id === action.payload
+          ? { ...todo, completed: !todo.completed }
+          : todo
+      );
+    case getType(fetchTodosAsync.success):
+      return action.payload;
+    default:
+      return state;
+  }
+}
+```
+
+The switch variant shows the `getType` **action-helper**: it reads the type stored on an action-creator instance, so even in a plain reducer you never repeat a raw string.
+
+#### 4. Handle async flows
+
+The `isActionOf` **action-helper** is the counterpart of `isOfType` for this path — it matches actions by their **creator** and narrows the union in the same way:
+
+```ts
+// epics.ts
+import { Epic } from 'redux-observable';
+import { from, of } from 'rxjs';
+import { catchError, filter, map, switchMap } from 'rxjs/operators';
+import { isActionOf } from 'typesafe-actions';
+
+import { Todo } from '../models';
+import { fetchTodosAsync } from './actions';
+import { RootAction, RootState } from './types';
+
+export interface Services {
+  todosApi: { getAll: () => Promise<Todo[]> };
+}
+
+export const fetchTodosEpic: Epic<
+  RootAction,
+  RootAction,
+  RootState,
+  Services
+> = (action$, state$, { todosApi }) =>
+  action$.pipe(
+    filter(isActionOf(fetchTodosAsync.request)),
+    switchMap(() =>
+      from(todosApi.getAll()).pipe(
+        map(fetchTodosAsync.success),
+        catchError((error: Error) => of(fetchTodosAsync.failure(error)))
+      )
+    )
+  );
+```
+
+> **TIP:** `isActionOf` also accepts an array of creators, e.g. `isActionOf([add, toggle])`, and works in any conditional statement, not only in epics.
+
+The same async flow can be handled with `redux-saga` instead. With sagas it is not possible to achieve the same degree of type-safety as with epics, because [TypeScript does not infer types resulting from a `yield` statement](https://github.com/Microsoft/TypeScript/issues/2983), so you have to assert the type of the result manually, e.g. `const todos: Todo[] = yield call(...)`:
+
+```ts
+// services.ts — replace the stub with your real API client
+import { Todo } from '../models';
+
+export const todosApi = {
+  getAll: (): Promise<Todo[]> => Promise.resolve([]),
+};
+```
+
+```ts
+// sagas.ts
+import { all, call, put, takeEvery } from 'redux-saga/effects';
+
+import { Todo } from '../models';
+import { fetchTodosAsync } from './actions';
+import { todosApi } from './services';
+
+// NOTE: TypeScript cannot infer the type of a `yield` expression, so the
+// result of `call` is asserted manually — a known `redux-saga` limitation
+function* fetchTodosSaga() {
   try {
-    const response: Todo[] = yield call(todosApi.getAll, action.payload);
-
-    yield put(fetchTodosAsync.success(response));
-  } catch (err) {
-    yield put(fetchTodosAsync.failure(err));
+    const todos: Todo[] = yield call(todosApi.getAll);
+    yield put(fetchTodosAsync.success(todos));
+  } catch (error) {
+    yield put(fetchTodosAsync.failure(error as Error));
   }
 }
 
-// Main saga
-function* mainSaga() {
-    yield all([
-        takeEvery(fetchTodosAsync.request, addTodoSaga),
-    ]);
+export function* rootSaga() {
+  yield all([takeEvery(fetchTodosAsync.request, fetchTodosSaga)]);
 }
-
-// Handle success reducer
-export const todoReducer = createReducer({})
-    .handleAction(fetchTodosAsync.success, (state, action) => ({ ...state, todos: action.payload }));
 ```
+
+Notice that `takeEvery` accepts the action-creator itself — no type constant is needed here either.
+
+[⇧ back to top](#table-of-contents)
+
+### Which path should I choose?
+
+|  | Path A — type constants | Path B — action-creators + type helpers |
+| --- | --- | --- |
+| Source of truth for action types | a constants file | the action-creators |
+| Matching actions | `isOfType`, `handleType`, `switch` on constants | `isActionOf`, `handleAction`, `getType` |
+| Action union type | assembled manually with `ReturnType` | derived automatically with `ActionType` |
+| Boilerplate | more files, more to keep in sync | minimal |
+| Best for | existing codebases built on constants, incremental migration | new projects |
+
+If you are starting a new project, follow **Path B**. If your application already has type constants everywhere, **Path A** lets you adopt `typesafe-actions` without rewriting them — and you can still migrate feature by feature to Path B later.
 
 [⇧ back to top](#table-of-contents)
 
