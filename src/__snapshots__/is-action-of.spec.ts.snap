@@ -1,5 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`should correctly assert for a filtered array with async action actual (type) should match snapshot 1`] = `"(TH.EmptyAction<\\"FETCH_TODOS_REQUEST\\"> | TH.PayloadAction<\\"FETCH_TODOS_SUCCESS\\", Todo[]> | TH.PayloadAction<\\"FETCH_TODOS_FAILURE\\", Error>)[]"`;
+
 exports[`should correctly assert for an array with 1 arg actual (type) should match snapshot 1`] = `"TH.EmptyAction<\\"WITH_TYPE_ONLY\\">[]"`;
 
 exports[`should correctly assert for an array with 2 args actual (type) should match snapshot 1`] = `"(TH.EmptyAction<\\"WITH_TYPE_ONLY\\"> | TH.PayloadAction<\\"WITH_PAYLOAD\\", number>)[]"`;
@@ -13,6 +15,32 @@ exports[`should correctly assert for an array with 5 args actual (type) should m
 exports[`should correctly assert type with "any" action action (type) should match snapshot 1`] = `"TH.PayloadAction<\\"WITH_PAYLOAD\\", number> | TH.PayloadMetaAction<\\"WITH_PAYLOAD_META\\", number, string>"`;
 
 exports[`should correctly assert type with "any" action action (type) should match snapshot 2`] = `"TH.PayloadAction<\\"WITH_PAYLOAD\\", number> | TH.PayloadMetaAction<\\"WITH_PAYLOAD_META\\", number, string>"`;
+
+exports[`should correctly assert type with "any" action and async action action (type) should match snapshot 1`] = `"TH.EmptyAction<\\"FETCH_TODOS_REQUEST\\"> | TH.PayloadAction<\\"FETCH_TODOS_SUCCESS\\", Todo[]> | TH.PayloadAction<\\"FETCH_TODOS_FAILURE\\", Error>"`;
+
+exports[`should correctly assert type with "any" action and async action action (type) should match snapshot 2`] = `"TH.EmptyAction<\\"FETCH_TODOS_REQUEST\\"> | TH.PayloadAction<\\"FETCH_TODOS_SUCCESS\\", Todo[]> | TH.PayloadAction<\\"FETCH_TODOS_FAILURE\\", Error>"`;
+
+exports[`should correctly assert type with "any" action and async action with cancel action (type) should match snapshot 1`] = `"TH.EmptyAction<\\"FETCH_TODOS_REQUEST\\"> | TH.PayloadAction<\\"FETCH_TODOS_SUCCESS\\", Todo[]> | TH.PayloadAction<\\"FETCH_TODOS_FAILURE\\", Error> | TH.PayloadAction<\\"FETCH_TODOS_CANCEL\\", string>"`;
+
+exports[`should work with async action with cancel isActionOf(fetchTodosAsync)(cancelAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action with cancel isActionOf(fetchTodosWithCancelAsync)(cancelAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action with cancel isActionOf(fetchTodosWithCancelAsync)(requestAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action with cancel isActionOf(fetchTodosWithCancelAsync, cancelAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with mixed array of action-creators and async actions isActionOf([fetchTodosAsync, fetchTodosWithCancelAsync])(cancelAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with mixed array of action-creators and async actions isActionOf([withTypeOnly, fetchTodosAsync])(payloadAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with mixed array of action-creators and async actions isActionOf([withTypeOnly, fetchTodosAsync])(successAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with mixed array of action-creators and async actions isActionOf([withTypeOnly, fetchTodosAsync])(typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with mixed array of action-creators and async actions isActionOf([withTypeOnly, fetchTodosAsync], successAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with mixed array of action-creators and async actions isActionOf([withTypeOnly, fetchTodosAsync], typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
 
 exports[`should work with multiple action-creator args isActionOf([withTypeOnly, withPayload])(mappedPayloadAction) (type) should match snapshot 1`] = `"boolean"`;
 
@@ -41,3 +69,23 @@ exports[`should work with single action-creator arg isActionOf(withTypeOnly)(typ
 exports[`should work with single action-creator arg isActionOf(withTypeOnly, payloadAction) (type) should match snapshot 1`] = `"boolean"`;
 
 exports[`should work with single action-creator arg isActionOf(withTypeOnly, typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with single async action arg isActionOf([fetchTodosAsync])(successAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with single async action arg isActionOf([fetchTodosAsync], successAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with single async action arg isActionOf(fetchTodosAsync)(failureAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with single async action arg isActionOf(fetchTodosAsync)(requestAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with single async action arg isActionOf(fetchTodosAsync)(successAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with single async action arg isActionOf(fetchTodosAsync)(typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with single async action arg isActionOf(fetchTodosAsync, failureAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with single async action arg isActionOf(fetchTodosAsync, requestAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with single async action arg isActionOf(fetchTodosAsync, successAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with single async action arg isActionOf(fetchTodosAsync, typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
