@@ -385,6 +385,19 @@ counterReducer(0, add(4)); // => 4
 counterReducer(0, increment()); // => 1
 ```
 
+Using handleDefault for actions without a matching handler:
+
+```ts
+const counterReducer = createReducer(0)
+  .handleAction(add, (state, action) => state + action.payload)
+  // called for every action that has no handler registered above,
+  // instead of silently returning the current state
+  .handleDefault((state, action) => state);
+
+counterReducer(0, add(4)); // => 4 (handled by handleAction)
+counterReducer(0, increment()); // => 0 (handled by handleDefault)
+```
+
 #### Alternative usage with regular switch reducer
 
 First we need to start by generating a **tagged union type** of actions (`TodosAction`). It's very easy to do by using `ActionType` **type-helper**.
