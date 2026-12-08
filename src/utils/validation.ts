@@ -18,6 +18,29 @@ export function checkValidActionCreator(
   return typeof arg === 'function' && 'getType' in arg;
 }
 
+export function checkValidAsyncActionCreator(
+  arg: unknown
+): arg is {
+  request: ActionCreator<TypeConstant>;
+  success: ActionCreator<TypeConstant>;
+  failure: ActionCreator<TypeConstant>;
+  cancel?: ActionCreator<TypeConstant>;
+} {
+  if (arg == null || typeof arg !== 'object') {
+    return false;
+  }
+
+  const asyncActionCreator = arg as { [key: string]: unknown };
+
+  return (
+    checkValidActionCreator(asyncActionCreator.request) &&
+    checkValidActionCreator(asyncActionCreator.success) &&
+    checkValidActionCreator(asyncActionCreator.failure) &&
+    (asyncActionCreator.cancel == null ||
+      checkValidActionCreator(asyncActionCreator.cancel))
+  );
+}
+
 export function checkInvalidActionCreator(arg: unknown) {
   return !checkValidActionCreator(arg);
 }
