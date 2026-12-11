@@ -1,5 +1,17 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`Default Handler action (type) should match snapshot 1`] = `"T.PayloadAction<\\"SET\\", number> | T.EmptyAction<\\"RESET\\"> | T.EmptyAction<\\"OTHER\\">"`;
+
+exports[`Default Handler action (type) should match snapshot 2`] = `"T.EmptyAction<\\"OTHER\\">"`;
+
+exports[`Default Handler action (type) should match snapshot 3`] = `"T.PayloadAction<\\"SET\\", number> | T.EmptyAction<\\"RESET\\"> | T.EmptyAction<\\"OTHER\\">"`;
+
+exports[`Default Handler reducer.handlers (type) should match snapshot 1`] = `"Record<\\"SET\\" | \\"RESET\\", (state: { value: number; }, action: T.PayloadAction<\\"SET\\", number> | T.EmptyAction<\\"RESET\\"> | T.EmptyAction<\\"OTHER\\">) => { value: number; }>"`;
+
+exports[`Default Handler state (type) should match snapshot 1`] = `"{ value: number; }"`;
+
+exports[`Default Handler state (type) should match snapshot 2`] = `"{ value: number; }"`;
+
 exports[`Type refinement checks action (type) should match snapshot 1`] = `"T.PayloadAction<\\"foo1\\", string>"`;
 
 exports[`Type refinement checks action (type) should match snapshot 2`] = `"T.PayloadAction<\\"foo2\\", string>"`;
@@ -26,6 +38,8 @@ exports[`Type refinement checks state (type) should match snapshot 3`] = `"{ foo
 
 exports[`Type refinement checks state (type) should match snapshot 4`] = `"{ foo: string | null; }"`;
 
+exports[`With Action Creators action (type) should match snapshot 1`] = `"T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">"`;
+
 exports[`With Action Creators counterReducer1.handlers (type) should match snapshot 1`] = `"Record<\\"ADD\\" | \\"INCREMENT\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
 
 exports[`With Action Creators counterReducer2.handlers (type) should match snapshot 1`] = `"Record<\\"ADD\\" | \\"INCREMENT\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
@@ -34,6 +48,16 @@ exports[`With Action Creators counterReducer3.handlers (type) should match snaps
 
 exports[`With Action Creators counterReducer4.handlers (type) should match snapshot 1`] = `"Record<\\"INCREMENT\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
 
+exports[`With Action Creators counterReducer5.handlers (type) should match snapshot 1`] = `"Record<\\"ADD\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
+
+exports[`With Action Creators emptyReducer.handleAction(add, (s, _) => s).defaultHandler((s, _) => '') (type) should match snapshot 1`] = `"Type 'string' is not assignable to type 'number'."`;
+
+exports[`With Action Creators exhaustiveReducer.defaultHandler (type) should match snapshot 1`] = `"Property 'defaultHandler' does not exist on type 'Reducer<number, PayloadAction<\\"ADD\\", number> | EmptyAction<\\"INCREMENT\\"> | EmptyAction<\\"DECREMENT\\">> & { handlers: Record<...>; handleAction: HandleActionChainApi<...>; }'."`;
+
+exports[`With Action Creators state (type) should match snapshot 1`] = `"number"`;
+
+exports[`With Action Types action (type) should match snapshot 1`] = `"T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">"`;
+
 exports[`With Action Types counterReducer1.handlers (type) should match snapshot 1`] = `"Record<\\"ADD\\" | \\"INCREMENT\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
 
 exports[`With Action Types counterReducer2.handlers (type) should match snapshot 1`] = `"Record<\\"ADD\\" | \\"INCREMENT\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
@@ -41,3 +65,5 @@ exports[`With Action Types counterReducer2.handlers (type) should match snapshot
 exports[`With Action Types counterReducer3.handlers (type) should match snapshot 1`] = `"Record<\\"ADD\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
 
 exports[`With Action Types counterReducer4.handlers (type) should match snapshot 1`] = `"Record<\\"INCREMENT\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
+
+exports[`With Action Types counterReducer5.handlers (type) should match snapshot 1`] = `"Record<\\"ADD\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
