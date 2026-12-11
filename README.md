@@ -760,6 +760,7 @@ createReducer<TState, TRootAction>(initialState)
   .handleAction([actionCreator1, actionCreator2, ...actionCreatorN], reducer)
   .handleType(type, reducer)
   .handleType([type1, type2, ...typeN], reducer)
+  .defaultHandler(reducer)
 ```
 
 Examples:
@@ -804,6 +805,62 @@ const counterReducer = createReducer<State, Action>(0)
   .handleType('ADD', (state, action) => state + action.payload)
   .handleType('INCREMENT', (state, _) => state + 1);
 ```
+
+**Default handler:**
+```ts
+type State = boolean;
+type Action =
+  | { type: 'FETCH_USER_REQUEST' }
+  | { type: 'FETCH_USER_SUCCESS'; payload: string }
+  | { type: 'FETCH_USER_CANCEL' };
+
+const loadingReducer = createReducer<State, Action>(false)
+  .handleType(['FETCH_USER_REQUEST', 'FETCH_USER_SUCCESS'], (state, _) => true)
+  .defaultHandler((state, action) => false);
+```
+
+The `defaultHandler` is the last call of the chain. It is invoked for every action
+without a handler registered by `handleAction` or `handleType`, acting like the
+`default` branch of a switch-style reducer. Registered handlers always take
+precedence, so `loadingReducer` above returns `true` for `FETCH_USER_REQUEST` and
+`FETCH_USER_SUCCESS`, and `false` for any other action. When Redux calls the
+reducer with an `undefined` state during initialization, the default handler is
+invoked with `initialState`.
+
+The `action` argument of `defaultHandler` is typed as the union of the remaining
+unhandled actions:
+```ts
+const cancelReducer = createReducer<State, Action>(false)
+  .handleType(['FETCH_USER_REQUEST', 'FETCH_USER_SUCCESS'], (state, _) => state)
+  .defaultHandler((state, action) => {
+    // action: { type: 'FETCH_USER_CANCEL' } - remaining unhandled action type
+    return state;
+  });
+```
+
+Calling `defaultHandler` when all action types are already handled is a compile error:
+```ts
+createReducer<State, Action>(false)
+  .handleType(
+    ['FETCH_USER_REQUEST', 'FETCH_USER_SUCCESS', 'FETCH_USER_CANCEL'],
+    (state, _) => state
+  )
+  .defaultHandler((state, _) => state); // <= error: all action types are handled
+```
+
+When using the object map style, pass the default handler as the third argument of `createReducer`:
+```ts
+const loadingReducer = createReducer<State, Action>(
+  false,
+  {
+    FETCH_USER_REQUEST: (state, _) => true,
+    FETCH_USER_SUCCESS: (state, _) => true,
+  },
+  (state, action) => false
+);
+```
+
+> **TIP:** With the object map style the `action` argument of the default handler is typed as the full action union (as in the example above), because map keys cannot be subtracted statically. The remaining-action typing and the exhaustiveness compile error described above apply to the chain API only.
 
 **Extend or compose reducers - every operation is completely typesafe:**
 ```ts
