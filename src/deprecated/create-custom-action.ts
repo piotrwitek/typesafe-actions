@@ -1,4 +1,9 @@
-import { ActionCreator, TypeConstant } from '../type-helpers';
+import {
+  ActionCreator,
+  TypeConstant,
+  Action,
+  ActionCreatorMetadata,
+} from '../type-helpers';
 import {
   checkIsEmpty,
   throwIsEmpty,
@@ -12,7 +17,10 @@ import {
 export function createCustomAction<
   T extends TypeConstant,
   AC extends ActionCreator<T> = () => { type: T }
->(type: T, createHandler?: (type: T) => AC): AC {
+>(
+  type: T,
+  createHandler?: (type: T) => AC
+): AC & ActionCreatorMetadata<T, Action<T> & ReturnType<AC>> {
   if (checkIsEmpty(type)) {
     throwIsEmpty(1);
   }
@@ -24,9 +32,14 @@ export function createCustomAction<
   const actionCreator: AC =
     createHandler != null ? createHandler(type) : ((() => ({ type })) as AC);
 
-  return Object.assign(actionCreator, {
+  const typeMeta = {
+    type,
     getType: () => type,
+    match: (action: Action): action is Action<T> & ReturnType<AC> =>
+      action != null && action.type === type,
     // redux-actions compatibility
     toString: () => type,
-  });
+  } as ActionCreatorMetadata<T, Action<T> & ReturnType<AC>>;
+
+  return Object.assign(actionCreator, typeMeta);
 }

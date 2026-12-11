@@ -1,6 +1,7 @@
 import * as TH from './type-helpers';
 import { AsyncActionCreatorBuilder } from './type-helpers';
 import { createAsyncAction } from './create-async-action';
+import { testType } from './utils/testing';
 
 type User = { firstName: string; lastName: string };
 
@@ -385,4 +386,95 @@ type User = { firstName: string; lastName: string };
   };
   // @dts-jest:pass:snap
   fn(fetchUserMappers);
+}
+
+// @dts-jest:group Redux Toolkit-compatible metadata - async action without cancel
+{
+  const fetchUsersAsync = createAsyncAction(
+    'FETCH_USERS_REQUEST',
+    'FETCH_USERS_SUCCESS',
+    'FETCH_USERS_FAILURE'
+  )<undefined, User[], Error>();
+
+  // @dts-jest:pass:snap
+  fetchUsersAsync.request.type; // => 'FETCH_USERS_REQUEST'
+  // @dts-jest:pass:snap
+  fetchUsersAsync.success.type; // => 'FETCH_USERS_SUCCESS'
+  // @dts-jest:pass:snap
+  fetchUsersAsync.failure.type; // => 'FETCH_USERS_FAILURE'
+
+  // @dts-jest:pass:snap
+  fetchUsersAsync.request.match(fetchUsersAsync.request()); // => true
+  // @dts-jest:pass:snap
+  fetchUsersAsync.request.match(fetchUsersAsync.success([])); // => false
+  // @dts-jest:pass:snap
+  fetchUsersAsync.success.match({ type: 'OTHER_ACTION' }); // => false
+
+  const action: TH.Action = { type: 'FETCH_USERS_SUCCESS' };
+  if (fetchUsersAsync.success.match(action)) {
+    // @dts-jest:pass:snap
+    testType<TH.PayloadAction<'FETCH_USERS_SUCCESS', User[]>>(action);
+    // @dts-jest:fail:snap
+    testType<TH.PayloadAction<'FETCH_USERS_SUCCESS', string>>(action);
+    // @dts-jest:fail:snap
+    testType<string>(action.payload);
+  }
+}
+
+// @dts-jest:group Redux Toolkit-compatible metadata - async action with cancel
+{
+  const fetchUsersAsync = createAsyncAction(
+    'FETCH_USERS_REQUEST',
+    'FETCH_USERS_SUCCESS',
+    'FETCH_USERS_FAILURE',
+    'FETCH_USERS_CANCEL'
+  )<undefined, User[], Error, string>();
+
+  // @dts-jest:pass:snap
+  fetchUsersAsync.cancel.type; // => 'FETCH_USERS_CANCEL'
+  // @dts-jest:pass:snap
+  fetchUsersAsync.cancel.match(fetchUsersAsync.cancel('reason')); // => true
+  // @dts-jest:pass:snap
+  fetchUsersAsync.cancel.match(fetchUsersAsync.request()); // => false
+
+  const action: TH.Action = { type: 'FETCH_USERS_CANCEL' };
+  if (fetchUsersAsync.cancel.match(action)) {
+    // @dts-jest:pass:snap
+    testType<TH.PayloadAction<'FETCH_USERS_CANCEL', string>>(action);
+  }
+}
+
+// @dts-jest:group Redux Toolkit-compatible metadata - async action with mappers
+{
+  const fetchUserMappers = createAsyncAction(
+    'FETCH_USER_REQUEST',
+    [
+      'FETCH_USER_SUCCESS',
+      ({ firstName, lastName }: User) => `${firstName} ${lastName}`,
+    ],
+    [
+      'FETCH_USER_FAILURE',
+      (error: Error, meta: number) => error,
+      (error: Error, meta: number) => meta,
+    ]
+  )();
+
+  // @dts-jest:pass:snap
+  fetchUserMappers.success.type; // => 'FETCH_USER_SUCCESS'
+  // @dts-jest:pass:snap
+  fetchUserMappers.failure.type; // => 'FETCH_USER_FAILURE'
+  // @dts-jest:pass:snap
+  fetchUserMappers.success.match(
+    fetchUserMappers.success({ firstName: 'Piotr', lastName: 'Witek' })
+  ); // => true
+  // @dts-jest:pass:snap
+  fetchUserMappers.success.match({ type: 'OTHER_ACTION' }); // => false
+
+  const action: TH.Action = { type: 'FETCH_USER_FAILURE' };
+  if (fetchUserMappers.failure.match(action)) {
+    // @dts-jest:pass:snap
+    testType<TH.PayloadMetaAction<'FETCH_USER_FAILURE', Error, number>>(action);
+    // @dts-jest:fail:snap
+    testType<string>(action.payload);
+  }
 }

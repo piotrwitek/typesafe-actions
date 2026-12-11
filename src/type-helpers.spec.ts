@@ -347,3 +347,33 @@ const {
   // @dts-jest:pass:snap
   isOfTypeCurriedReducer(asyncActionRequest); // => expectedAsyncActionRequest
 }
+
+// @dts-jest:group ActionCreatorMetadata
+{
+  const metadata: TH.ActionCreatorMetadata<
+    'WITH_PAYLOAD',
+    TH.PayloadAction<'WITH_PAYLOAD', number>
+  > = withPayload;
+
+  // @dts-jest:pass:snap
+  metadata.type; // => 'WITH_PAYLOAD'
+  // @dts-jest:pass:snap
+  metadata.match(withPayload(1)); // => true
+  // @dts-jest:pass:snap
+  metadata.match({ type: 'OTHER_ACTION' }); // => false
+
+  const action: TH.Action = { type: 'WITH_PAYLOAD' };
+  if (metadata.match(action)) {
+    // @dts-jest:pass:snap
+    testType<TH.PayloadAction<'WITH_PAYLOAD', number>>(action);
+    // @dts-jest:fail:snap
+    testType<string>(action.payload);
+  }
+
+  // @dts-jest:pass:snap
+  withTypeOnly.type; // => 'WITH_TYPE_ONLY'
+  // @dts-jest:pass:snap
+  withPayloadMeta.type; // => 'WITH_PAYLOAD_META'
+  // @dts-jest:pass:snap
+  asyncAction.request.type; // => 'FETCH_USER_REQUEST'
+}

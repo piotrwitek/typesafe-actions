@@ -1,0 +1,71 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`createReducer builder with action creators reducer(1, add(3)) (type) should match snapshot 1`] = `"number"`;
+
+exports[`createReducer builder with action creators reducer(undefined, increment()) (type) should match snapshot 1`] = `"number"`;
+
+exports[`createReducer builder with action creators testType<TH.Reducer<number, AnyAction>>(
+      createReducer(initialState, builder => {
+        builder.addCase(increment, state => state + 1);
+        builder.addCase(add, (state, action) => state + action.payload);
+      })
+    ) (type) should match snapshot 1`] = `"TH.Reducer<number, AnyAction>"`;
+
+exports[`createReducer builder with async action creators (README example) usersReducer(
+      undefined,
+      fetchUsersAsync.request()
+    ) (type) should match snapshot 1`] = `"UsersState"`;
+
+exports[`createReducer builder with async action creators (README example) usersReducer(
+      undefined,
+      fetchUsersAsync.success([{ firstName: 'Piotr', lastName: 'Witek' }])
+    ) (type) should match snapshot 1`] = `"UsersState"`;
+
+exports[`createReducer builder with async action creators (README example) usersReducer(undefined, fetchUsersAsync.failure(Error('x'))).error!.message (type) should match snapshot 1`] = `"string"`;
+
+exports[`createReducer builder with async action creators reducer(
+      undefined,
+      fetchUsers.cancel('reason')
+    ) (type) should match snapshot 1`] = `"UsersState"`;
+
+exports[`createReducer builder with async action creators reducer(
+      undefined,
+      fetchUsers.request()
+    ) (type) should match snapshot 1`] = `"UsersState"`;
+
+exports[`createReducer builder with async action creators reducer(
+      undefined,
+      fetchUsers.success([{ firstName: 'Piotr', lastName: 'Witek' }])
+    ) (type) should match snapshot 1`] = `"UsersState"`;
+
+exports[`createReducer builder with async action creators reducer(undefined, fetchUsers.failure(Error('x'))).error!.message (type) should match snapshot 1`] = `"string"`;
+
+exports[`createReducer builder with async action creators testType<TH.Reducer<UsersState, AnyAction>>(
+      createReducer(initialStateUsers, builder => {
+        builder.addCase(fetchUsers.request, state => {
+          state.loading = true;
+          state.error = undefined;
+        });
+        builder.addCase(fetchUsers.success, (state, action) => {
+          state.loading = false;
+          state.users = action.payload;
+        });
+        builder.addCase(fetchUsers.failure, (state, action) => {
+          state.loading = false;
+          state.error = action.payload;
+        });
+        builder.addCase(fetchUsers.cancel, state => {
+          state.loading = false;
+        });
+      })
+    ) (type) should match snapshot 1`] = `"TH.Reducer<UsersState, AnyAction>"`;
+
+exports[`createReducer object map with action creator "type" keys reducer(0, add(3)) (type) should match snapshot 1`] = `"number"`;
+
+exports[`createReducer object map with action creator "type" keys reducer(0, increment()) (type) should match snapshot 1`] = `"number"`;
+
+exports[`createReducer object map with action creator "type" keys reducer(1, add(3)) (type) should match snapshot 1`] = `"number"`;
+
+exports[`createReducer object map with action creator "type" keys reducer(1, unknownAction) (type) should match snapshot 1`] = `"number"`;
+
+exports[`createReducer object map with action creator "type" keys reducer(undefined, increment()) (type) should match snapshot 1`] = `"number"`;

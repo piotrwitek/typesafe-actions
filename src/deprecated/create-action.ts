@@ -1,4 +1,9 @@
-import { TypeConstant, ActionCreator } from '../type-helpers';
+import {
+  TypeConstant,
+  ActionCreator,
+  Action,
+  ActionCreatorMetadata,
+} from '../type-helpers';
 import { action } from '../action';
 
 export type PayloadMetaAction<
@@ -27,7 +32,7 @@ export function createAction<
       meta?: M
     ) => PayloadMetaAction<T, P, M>
   ) => AC
-): AC {
+): AC & ActionCreatorMetadata<T, Action<T> & ReturnType<AC>> {
   // validation is already done in action function
 
   const actionCreator: AC =
@@ -37,9 +42,14 @@ export function createAction<
           typeof createHandler
         >[0]);
 
-  return Object.assign(actionCreator, {
+  const typeMeta = {
+    type,
     getType: () => type,
+    match: (a: Action): a is Action<T> & ReturnType<AC> =>
+      a != null && a.type === type,
     // redux-actions compatibility
     toString: () => type,
-  });
+  } as ActionCreatorMetadata<T, Action<T> & ReturnType<AC>>;
+
+  return Object.assign(actionCreator, typeMeta);
 }
