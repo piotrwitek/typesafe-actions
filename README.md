@@ -95,6 +95,7 @@ _Found it useful? Want more updates?_
     - [`createStandardAction`](#createstandardaction)
     - [`createCustomAction`](#createcustomaction)
     - [`createAsyncAction`](#createasyncaction)
+    - [Redux Toolkit compatibility](#redux-toolkit-compatibility)
   - [Reducer-Creators API](#reducer-creators-api)
     - [`createReducer`](#createreducer)
   - [Action-Helpers API](#action-helpers-api)
@@ -741,6 +742,70 @@ const fn = (
 ) => a;
 fn(fetchUsersAsync);
 ```
+
+[⇧ back to top](#table-of-contents)
+
+---
+
+#### Redux Toolkit compatibility
+
+All action-creators created with `action`, `createAction`, `createCustomAction` and `createAsyncAction` (including its `request`/`success`/`failure`/`cancel` creators) expose the same metadata as Redux Toolkit `createAction`:
+
+- `type` - the action type literal, usable as a computed key in the Redux Toolkit `createReducer` handlers map,
+- `match(action)` - a type guard returning `true` when the action `type` matches (it only compares the `type` property, like `isType` in Redux Toolkit),
+- `getType()` and `toString()` - kept for backward compatibility.
+
+This means `typesafe-actions` action-creators can be used directly with [Redux Toolkit `createReducer`](https://redux-toolkit.js.org/api/createReducer) without any adapters:
+
+```ts
+import { createAction, createAsyncAction } from 'typesafe-actions';
+import { createReducer } from '@reduxjs/toolkit';
+
+const increment = createAction('INCREMENT')();
+const add = createAction('ADD')<number>();
+
+// object map notation with computed "type" keys
+const counterReducer = createReducer(0, {
+  [increment.type]: state => state + 1,
+  [add.type]: (state, action) =>
+    add.match(action) ? state + action.payload : state,
+});
+
+// builder callback notation with full type-inference
+const counterReducer2 = createReducer(0, builder => {
+  builder.addCase(increment, state => state + 1);
+  builder.addCase(add, (state, action) => state + action.payload);
+});
+```
+
+Async action-creators work the same way:
+
+```ts
+const fetchUsersAsync = createAsyncAction(
+  'FETCH_USERS_REQUEST',
+  'FETCH_USERS_SUCCESS',
+  'FETCH_USERS_FAILURE'
+)<undefined, User[], Error>();
+
+const usersReducer = createReducer(initialState, builder => {
+  builder.addCase(fetchUsersAsync.request, state => ({
+    ...state,
+    loading: true,
+  }));
+  builder.addCase(fetchUsersAsync.success, (state, action) => ({
+    ...state,
+    users: action.payload,
+    loading: false,
+  }));
+  builder.addCase(fetchUsersAsync.failure, (state, action) => ({
+    ...state,
+    error: action.payload,
+    loading: false,
+  }));
+});
+```
+
+> **TIP**: In the object map notation handler arguments are not inferred (Redux Toolkit types the action as `any`), so use `actionCreator.match(action)` or `isActionOf` to narrow the action type. The builder callback notation preserves full type-inference of action payloads.
 
 [⇧ back to top](#table-of-contents)
 

@@ -1,4 +1,8 @@
-import { TypeConstant, ActionCreatorBuilder } from '../type-helpers';
+import {
+  TypeConstant,
+  ActionCreatorBuilder,
+  ActionCreatorMetadata,
+} from '../type-helpers';
 import {
   checkIsEmpty,
   throwIsEmpty,
@@ -13,11 +17,12 @@ export type ActionBuilderMap<
   TActionProps extends any,
   TPayloadArg extends any = undefined,
   TMetaArg extends any = undefined
-> = [TMetaArg] extends [undefined]
+> = ([TMetaArg] extends [undefined]
   ? [TPayloadArg] extends [undefined]
     ? () => { type: TType } & TActionProps
     : (payload: TPayloadArg) => { type: TType } & TActionProps
-  : (payload: TPayloadArg, meta: TMetaArg) => { type: TType } & TActionProps;
+  : (payload: TPayloadArg, meta: TMetaArg) => { type: TType } & TActionProps) &
+  ActionCreatorMetadata<TType, { type: TType } & TActionProps>;
 
 export interface ActionBuilder<T extends TypeConstant> {
   <P = undefined, M = undefined>(): ActionCreatorBuilder<T, P, M>;
