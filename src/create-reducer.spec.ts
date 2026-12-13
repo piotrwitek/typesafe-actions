@@ -256,3 +256,47 @@ const initialState = 0;
     });
   }
 }
+
+// @dts-jest:group With Default Handler
+{
+  const emptyReducer = createReducer(initialState);
+
+  const counterReducerWithDefault = emptyReducer
+    .handleAction(
+      [add, increment],
+      (state, action) => state + (action.type === 'ADD' ? action.payload : 1)
+    )
+    .defaultHandler((state, action) => state - 1);
+  // @dts-jest:pass:snap
+  counterReducerWithDefault.handlers;
+  // @dts-jest:pass
+  Object.keys({ ...counterReducerWithDefault.handlers }); // => ["ADD", "INCREMENT"]
+  // @dts-jest:pass
+  counterReducerWithDefault(0, add(4)); // => 4
+  // @dts-jest:pass
+  counterReducerWithDefault(0, increment()); // => 1
+  // @dts-jest:pass
+  counterReducerWithDefault(0, decrement()); // => -1
+
+  const counterReducerDefaultFirst = emptyReducer
+    .defaultHandler(state => state - 2)
+    .handleAction([add], (state, action) => state + action.payload);
+  // @dts-jest:pass
+  Object.keys({ ...counterReducerDefaultFirst.handlers }); // => [ "ADD"]
+  // @dts-jest:pass
+  counterReducerDefaultFirst(0, add(4)); // => 4
+  // @dts-jest:pass
+  counterReducerDefaultFirst(0, decrement()); // => -2
+
+  const counterReducerDefaultOnly = emptyReducer.defaultHandler(
+    state => state + 10
+  );
+  // @dts-jest:pass
+  Object.keys({ ...counterReducerDefaultOnly.handlers }); // => []
+  // @dts-jest:pass
+  counterReducerDefaultOnly(0, increment()); // => 10
+
+  // without a default handler unhandled actions leave state unchanged
+  // @dts-jest:pass
+  emptyReducer(0, decrement()); // => 0
+}
