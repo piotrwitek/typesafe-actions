@@ -1,7 +1,7 @@
 import * as T from './type-helpers'; // type-tests global
 import { ActionType } from './type-helpers';
 import { createAction } from './create-action';
-import { createReducer } from './create-reducer';
+import { createReducer, DefaultHandler } from './create-reducer';
 import { getType } from './get-type';
 
 const add = createAction('ADD')<number>();
@@ -181,6 +181,49 @@ const initialState = 0;
       reducerResult; // => { foo: "empty" }
     });
   }
+}
+
+// @dts-jest:group With Default Handler
+{
+  const emptyReducer = createReducer(initialState);
+
+  const counterReducer1 = emptyReducer
+    .handleAction(add, (state, action) => state + action.payload)
+    .handleDefault(state => state);
+  // @dts-jest:pass:snap -> import("/home/hatch/workspace/quantity-institute/december/audit-findings/github-bounties/work/typesafe-actions/src/create-reducer").InitialHandler<number, T.PayloadAction<"ADD", number> | T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">>
+  counterReducer1.handlers;
+  // @dts-jest:pass
+  Object.keys({ ...counterReducer1.handlers }); // => ["ADD"]
+  // @dts-jest:pass
+  counterReducer1(0, add(4)); // => 4
+  // @dts-jest:pass
+  counterReducer1(0, increment()); // => 0
+
+  const counterReducer2 = emptyReducer
+    .handleDefault(state => state - 1)
+    .handleAction(increment, (state, _) => state + 1)
+    .handleAction(decrement, (state, _) => state - 1);
+  // @dts-jest:pass:snap -> Record<"INCREMENT" | "DECREMENT", (state: number, action: T.PayloadAction<"ADD", number> | T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">) => number>
+  counterReducer2.handlers;
+  // @dts-jest:pass
+  Object.keys({ ...counterReducer2.handlers }); // => ["INCREMENT", "DECREMENT"]
+  // @dts-jest:pass
+  counterReducer2(0, increment()); // => 1
+  // @dts-jest:pass
+  counterReducer2(0, decrement()); // => -1
+  // @dts-jest:pass
+  counterReducer2(0, add(4)); // => -1
+
+  const defaultHandler: DefaultHandler<number, ActionType<typeof actions>> = (
+    state,
+    action
+  ) => state;
+  // @dts-jest:pass:snap -> DefaultHandler<number, T.PayloadAction<"ADD", number> | T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">>
+  defaultHandler;
+
+  const counterReducer3 = emptyReducer.handleDefault(defaultHandler);
+  // @dts-jest:pass:snap -> import("/home/hatch/workspace/quantity-institute/december/audit-findings/github-bounties/work/typesafe-actions/src/create-reducer").InitialHandler<number, T.PayloadAction<"ADD", number> | T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">>
+  counterReducer3.handlers;
 }
 
 // @dts-jest:group With Action Types
