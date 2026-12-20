@@ -760,6 +760,7 @@ createReducer<TState, TRootAction>(initialState)
   .handleAction([actionCreator1, actionCreator2, ...actionCreatorN], reducer)
   .handleType(type, reducer)
   .handleType([type1, type2, ...typeN], reducer)
+  .handleDefault(reducer)
 ```
 
 Examples:
@@ -803,6 +804,21 @@ const counterReducer = createReducer<State, Action>(0)
 const counterReducer = createReducer<State, Action>(0)
   .handleType('ADD', (state, action) => state + action.payload)
   .handleType('INCREMENT', (state, _) => state + 1);
+```
+
+**Chain API style with a default handler:**
+```ts
+// `handleDefault` registers a fallback reducer that is invoked
+// for every action without a specific handler
+type State = { loading: boolean };
+type Action =
+  | { type: 'SET_LOADING', payload: boolean }
+  | { type: 'RESET' };
+
+const loadingReducer = createReducer<State, Action>({ loading: true })
+  .handleType('SET_LOADING', (state, action) => ({ loading: action.payload }))
+  // e.g. a 'RESET' action will set the loading flag to false
+  .handleDefault(state => ({ ...state, loading: false }));
 ```
 
 **Extend or compose reducers - every operation is completely typesafe:**
