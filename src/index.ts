@@ -17,7 +17,7 @@ export { createReducer } from './create-reducer';
 // action-helpers
 export { getType } from './get-type';
 export { isOfType } from './is-of-type';
-export { isActionOf } from './is-action-of';
+export { isActionOf, AsyncActionCreator } from './is-action-of';
 
 // type-helpers
 export {
