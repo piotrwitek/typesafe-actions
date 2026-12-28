@@ -14,6 +14,20 @@ exports[`should correctly assert type with "any" action action (type) should mat
 
 exports[`should correctly assert type with "any" action action (type) should match snapshot 2`] = `"TH.PayloadAction<\\"WITH_PAYLOAD\\", number> | TH.PayloadMetaAction<\\"WITH_PAYLOAD_META\\", number, string>"`;
 
+exports[`should work with async action object arg actual.length (type) should match snapshot 1`] = `"number"`;
+
+exports[`should work with async action object arg isActionOf([asyncAction, withTypeOnly])(payloadAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object arg isActionOf([asyncAction, withTypeOnly], typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object arg isActionOf(asyncAction)(failureAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object arg isActionOf(asyncAction)(requestAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object arg isActionOf(asyncAction)(typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object arg isActionOf(asyncAction, successAction) (type) should match snapshot 1`] = `"boolean"`;
+
 exports[`should work with multiple action-creator args isActionOf([withTypeOnly, withPayload])(mappedPayloadAction) (type) should match snapshot 1`] = `"boolean"`;
 
 exports[`should work with multiple action-creator args isActionOf([withTypeOnly, withPayload])(payloadAction) (type) should match snapshot 1`] = `"boolean"`;

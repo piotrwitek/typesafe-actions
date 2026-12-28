@@ -3,6 +3,7 @@ import { isActionOf } from './is-action-of';
 
 import { actions } from './type-helpers-fixtures';
 const {
+  asyncAction,
   withTypeOnly,
   withPayload,
   withPayloadMeta,
@@ -136,4 +137,32 @@ const $action = [
     // @dts-jest:pass:snap
     action; // => {"payload": 1234, "type": "WITH_PAYLOAD"}
   }
+}
+
+// @dts-jest:group should work with async action object arg
+{
+  const requestAction = asyncAction.request();
+  const successAction = asyncAction.success({
+    firstName: 'Piotr',
+    lastName: 'Witek',
+  });
+  const failureAction = asyncAction.failure(new Error('oops'));
+
+  // @dts-jest:pass:snap
+  isActionOf(asyncAction)(requestAction); // => true
+  // @dts-jest:pass:snap
+  isActionOf(asyncAction, successAction); // => true
+  // @dts-jest:pass:snap
+  isActionOf(asyncAction)(failureAction); // => true
+  // @dts-jest:pass:snap
+  isActionOf(asyncAction)(typeOnlyAction); // => false
+  // @dts-jest:pass:snap
+  isActionOf([asyncAction, withTypeOnly], typeOnlyAction); // => true
+  // @dts-jest:pass:snap
+  isActionOf([asyncAction, withTypeOnly])(payloadAction); // => false
+
+  const mixed = [requestAction, successAction, typeOnlyAction, payloadAction];
+  const actual = mixed.filter(isActionOf(asyncAction));
+  // @dts-jest:pass:snap
+  actual.length; // => 2
 }
