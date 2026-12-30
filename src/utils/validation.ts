@@ -80,3 +80,37 @@ export function throwInvalidActionTypeOrActionCreator(
     `Argument ${argPosition} is invalid, it should be an action-creator instance from "typesafe-actions" or action type of type: string | symbol`
   );
 }
+
+export function checkValidAsyncActionObject(arg: unknown): boolean {
+  if (arg == null || typeof arg !== 'object') {
+    return false;
+  }
+  const { request, success, failure, cancel } = arg as Record<string, unknown>;
+  const isActionCreatorWithGetType = (value: unknown) =>
+    typeof value === 'function' &&
+    typeof (value as { getType?: unknown }).getType === 'function';
+  return (
+    isActionCreatorWithGetType(request) &&
+    isActionCreatorWithGetType(success) &&
+    isActionCreatorWithGetType(failure) &&
+    (cancel == null || isActionCreatorWithGetType(cancel))
+  );
+}
+
+export function throwInvalidActionCreatorOrAsyncActionObject(
+  argPosition: number
+): never {
+  throw new Error(
+    // tslint:disable-next-line:max-line-length
+    `Argument ${argPosition} is invalid, it should be an action-creator instance from "typesafe-actions" or an async action object with "request", "success" and "failure" action-creators`
+  );
+}
+
+export function throwInvalidActionCreatorOrAsyncActionObjectInArray(
+  idx: number
+): never {
+  throw new Error(
+    // tslint:disable-next-line:max-line-length
+    `Argument contains array with invalid element at index ${idx}, it should be an action-creator instance from "typesafe-actions" or an async action object with "request", "success" and "failure" action-creators`
+  );
+}

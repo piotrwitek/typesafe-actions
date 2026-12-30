@@ -1,4 +1,5 @@
 import * as TH from './type-helpers';
+import { createAsyncAction } from './create-async-action';
 import { isActionOf } from './is-action-of';
 
 import { actions } from './type-helpers-fixtures';
@@ -8,7 +9,15 @@ const {
   withPayloadMeta,
   withMappedPayload,
   withMappedPayloadMeta,
+  asyncAction,
 } = actions;
+
+const asyncActionWithCancel = createAsyncAction(
+  'FETCH_TODOS_REQUEST',
+  'FETCH_TODOS_SUCCESS',
+  'FETCH_TODOS_FAILURE',
+  'FETCH_TODOS_CANCEL'
+)<undefined, string[], Error, undefined>();
 
 /** HELPERS */
 
@@ -135,5 +144,120 @@ const $action = [
   if (isActionOf([withPayload, withPayloadMeta])(action)) {
     // @dts-jest:pass:snap -> TH.PayloadAction<"WITH_PAYLOAD", number> | TH.PayloadMetaAction<"WITH_PAYLOAD_META", number, string>
     action; // => {"payload": 1234, "type": "WITH_PAYLOAD"}
+  }
+}
+
+// @dts-jest:group should work with async action object arg
+{
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction)(asyncAction.request()); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction, asyncAction.request()); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(
+    asyncAction,
+    asyncAction.success({ firstName: 'Piotr', lastName: 'Witek' })
+  ); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction)(asyncAction.failure(new Error('oops'))); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction)(typeOnlyAction); // => false
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction, typeOnlyAction); // => false
+}
+
+// @dts-jest:group should work with async action object with cancel arg
+{
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncActionWithCancel, asyncActionWithCancel.request()); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncActionWithCancel)(asyncActionWithCancel.success(['todo'])); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(
+    asyncActionWithCancel,
+    asyncActionWithCancel.failure(new Error('oops'))
+  ); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncActionWithCancel, asyncActionWithCancel.cancel()); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncActionWithCancel)(asyncAction.request()); // => false
+}
+
+// @dts-jest:group should work with mixed array of action-creators and async action objects
+{
+  // @dts-jest:pass:snap -> boolean
+  isActionOf([withTypeOnly, asyncAction])(typeOnlyAction); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf([withTypeOnly, asyncAction], asyncAction.request()); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf([withTypeOnly, asyncAction])(payloadAction); // => false
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(
+    [asyncAction, asyncActionWithCancel],
+    asyncActionWithCancel.cancel()
+  ); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf([asyncAction, asyncActionWithCancel])(payloadAction); // => false
+}
+
+// @dts-jest:group should correctly assert for async action object in filter
+{
+  const mixedActions = [
+    typeOnlyAction,
+    asyncAction.request(),
+    asyncAction.success({ firstName: 'Piotr', lastName: 'Witek' }),
+    asyncAction.failure(new Error('oops')),
+    payloadAction,
+  ];
+  const actual = mixedActions.filter(isActionOf(asyncAction));
+  // @dts-jest:pass:snap -> ("FETCH_USER_REQUEST" | "FETCH_USER_SUCCESS" | "FETCH_USER_FAILURE")[]
+  actual.map(action => action.type); // => ['FETCH_USER_REQUEST', 'FETCH_USER_SUCCESS', 'FETCH_USER_FAILURE']
+}
+
+// @dts-jest:group should throw for invalid async action object arg
+{
+  const getErrorMessage = (fn: () => unknown) => {
+    try {
+      fn();
+      return 'did not throw';
+    } catch (e) {
+      return (e as Error).message;
+    }
+  };
+  // @dts-jest:pass:snap -> string
+  getErrorMessage(() => isActionOf({ request: withTypeOnly } as any)); // => 'Argument 1 is invalid, it should be an action-creator instance from "typesafe-actions" or an async action object with "request", "success" and "failure" action-creators'
+  // @dts-jest:pass:snap -> string
+  getErrorMessage(() =>
+    isActionOf([
+      withTypeOnly,
+      { request: withTypeOnly, success: withPayload },
+    ] as any)
+  ); // => 'Argument contains array with invalid element at index 1, it should be an action-creator instance from "typesafe-actions" or an async action object with "request", "success" and "failure" action-creators'
+  // @dts-jest:pass:snap -> string
+  getErrorMessage(() =>
+    isActionOf({
+      request: withTypeOnly,
+      success: withPayload,
+      failure: withPayloadMeta,
+      cancel: 'FETCH_TODOS_CANCEL',
+    } as any)
+  ); // => 'Argument 1 is invalid, it should be an action-creator instance from "typesafe-actions" or an async action object with "request", "success" and "failure" action-creators'
+}
+
+// @dts-jest:group should correctly assert async action object type with "any" action
+{
+  const action: any = asyncAction.success({
+    firstName: 'Piotr',
+    lastName: 'Witek',
+  });
+
+  if (isActionOf(asyncAction, action)) {
+    // @dts-jest:pass:snap -> TH.EmptyAction<"FETCH_USER_REQUEST"> | TH.PayloadAction<"FETCH_USER_SUCCESS", { firstName: string; lastName: string; }> | TH.PayloadAction<"FETCH_USER_FAILURE", Error>
+    action; // => {"payload": {"firstName": "Piotr", "lastName": "Witek"}, "type": "FETCH_USER_SUCCESS"}
+  }
+  const cancelAction: any = asyncActionWithCancel.cancel();
+  if (isActionOf([withTypeOnly, asyncActionWithCancel])(cancelAction)) {
+    // @dts-jest:pass:snap -> TH.EmptyAction<"WITH_TYPE_ONLY"> | TH.EmptyAction<"FETCH_TODOS_REQUEST"> | TH.PayloadAction<"FETCH_TODOS_SUCCESS", string[]> | TH.PayloadAction<"FETCH_TODOS_FAILURE", Error> | TH.EmptyAction<"FETCH_TODOS_CANCEL">
+    cancelAction; // => {"type": "FETCH_TODOS_CANCEL"}
   }
 }
