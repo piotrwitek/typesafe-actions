@@ -1,5 +1,9 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`should correctly assert async action object type with "any" action action (type) should match snapshot 1`] = `"TH.EmptyAction<\\"FETCH_USER_REQUEST\\"> | TH.PayloadAction<\\"FETCH_USER_SUCCESS\\", { firstName: string; lastName: string; }> | TH.PayloadAction<\\"FETCH_USER_FAILURE\\", Error>"`;
+
+exports[`should correctly assert async action object type with "any" action cancelAction (type) should match snapshot 1`] = `"TH.EmptyAction<\\"WITH_TYPE_ONLY\\"> | TH.EmptyAction<\\"FETCH_TODOS_REQUEST\\"> | TH.PayloadAction<\\"FETCH_TODOS_SUCCESS\\", string[]> | TH.PayloadAction<\\"FETCH_TODOS_FAILURE\\", Error> | TH.EmptyAction<\\"FETCH_TODOS_CANCEL\\">"`;
+
 exports[`should correctly assert for an array with 1 arg actual (type) should match snapshot 1`] = `"TH.EmptyAction<\\"WITH_TYPE_ONLY\\">[]"`;
 
 exports[`should correctly assert for an array with 2 args actual (type) should match snapshot 1`] = `"(TH.EmptyAction<\\"WITH_TYPE_ONLY\\"> | TH.PayloadAction<\\"WITH_PAYLOAD\\", number>)[]"`;
@@ -10,9 +14,70 @@ exports[`should correctly assert for an array with 4 args actual (type) should m
 
 exports[`should correctly assert for an array with 5 args actual (type) should match snapshot 1`] = `"(TH.EmptyAction<\\"WITH_TYPE_ONLY\\"> | TH.PayloadAction<\\"WITH_PAYLOAD\\", number> | TH.PayloadAction<\\"WITH_MAPPED_PAYLOAD\\", number> | TH.PayloadMetaAction<\\"WITH_PAYLOAD_META\\", number, string> | TH.PayloadMetaAction<\\"WITH_MAPPED_PAYLOAD_META\\", number, string>)[]"`;
 
+exports[`should correctly assert for async action object in filter actual.map(action => action.type) (type) should match snapshot 1`] = `"(\\"FETCH_USER_REQUEST\\" | \\"FETCH_USER_SUCCESS\\" | \\"FETCH_USER_FAILURE\\")[]"`;
+
 exports[`should correctly assert type with "any" action action (type) should match snapshot 1`] = `"TH.PayloadAction<\\"WITH_PAYLOAD\\", number> | TH.PayloadMetaAction<\\"WITH_PAYLOAD_META\\", number, string>"`;
 
 exports[`should correctly assert type with "any" action action (type) should match snapshot 2`] = `"TH.PayloadAction<\\"WITH_PAYLOAD\\", number> | TH.PayloadMetaAction<\\"WITH_PAYLOAD_META\\", number, string>"`;
+
+exports[`should throw for invalid async action object arg getErrorMessage(() =>
+      isActionOf([
+        withTypeOnly,
+        { request: withTypeOnly, success: withPayload },
+      ] as any)
+    ) (type) should match snapshot 1`] = `"string"`;
+
+exports[`should throw for invalid async action object arg getErrorMessage(() =>
+      isActionOf({
+        request: withTypeOnly,
+        success: withPayload,
+        failure: withPayloadMeta,
+        cancel: 'FETCH_TODOS_CANCEL',
+      } as any)
+    ) (type) should match snapshot 1`] = `"string"`;
+
+exports[`should throw for invalid async action object arg getErrorMessage(() => isActionOf({ request: withTypeOnly } as any)) (type) should match snapshot 1`] = `"string"`;
+
+exports[`should work with async action object arg isActionOf(
+      asyncAction,
+      asyncAction.success({ firstName: 'Piotr', lastName: 'Witek' })
+    ) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object arg isActionOf(asyncAction)(asyncAction.failure(new Error('oops'))) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object arg isActionOf(asyncAction)(asyncAction.request()) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object arg isActionOf(asyncAction)(typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object arg isActionOf(asyncAction, asyncAction.request()) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object arg isActionOf(asyncAction, typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object with cancel arg isActionOf(
+      asyncActionWithCancel,
+      asyncActionWithCancel.failure(new Error('oops'))
+    ) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object with cancel arg isActionOf(asyncActionWithCancel)(asyncAction.request()) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object with cancel arg isActionOf(asyncActionWithCancel)(asyncActionWithCancel.success(['todo'])) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object with cancel arg isActionOf(asyncActionWithCancel, asyncActionWithCancel.cancel()) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action object with cancel arg isActionOf(asyncActionWithCancel, asyncActionWithCancel.request()) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with mixed array of action-creators and async action objects isActionOf(
+      [asyncAction, asyncActionWithCancel],
+      asyncActionWithCancel.cancel()
+    ) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with mixed array of action-creators and async action objects isActionOf([asyncAction, asyncActionWithCancel])(payloadAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with mixed array of action-creators and async action objects isActionOf([withTypeOnly, asyncAction])(payloadAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with mixed array of action-creators and async action objects isActionOf([withTypeOnly, asyncAction])(typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with mixed array of action-creators and async action objects isActionOf([withTypeOnly, asyncAction], asyncAction.request()) (type) should match snapshot 1`] = `"boolean"`;
 
 exports[`should work with multiple action-creator args isActionOf([withTypeOnly, withPayload])(mappedPayloadAction) (type) should match snapshot 1`] = `"boolean"`;
 

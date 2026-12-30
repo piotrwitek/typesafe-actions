@@ -875,6 +875,12 @@ isActionOf(actionCreator)(action)
 isActionOf([actionCreator1, actionCreator2, ...actionCreatorN], action)
 // with its curried equivalent
 isActionOf([actionCreator1, actionCreator2, ...actionCreatorN])(action)
+// also accepts an async action object returned by `createAsyncAction(...)()`,
+// matching its `request`, `success`, `failure` and `cancel` actions
+isActionOf(fetchTodosAsync, action)
+isActionOf(fetchTodosAsync)(action)
+// async action objects can also be mixed with action-creators in an array
+isActionOf([addTodo, fetchTodosAsync], action)
 ```
 
 Examples:
