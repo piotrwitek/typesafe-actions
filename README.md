@@ -72,6 +72,7 @@ _Found it useful? Want more updates?_
 
 
 - [Installation](#installation)
+- [Tutorial v5](#tutorial-v5)
 - [Tutorial v4 (v5 is WIP #188)](#tutorial-v4-v5-is-wip-188)
   - [Constants](#constants)
   - [Actions](#actions)
@@ -137,6 +138,10 @@ yarn add typesafe-actions
 [⇧ back to top](#table-of-contents)
 
 ---
+
+## Tutorial v5
+
+Choose a runnable [constants or creators tutorial](examples/tutorial-v5/README.md). Both paths implement the same todo feature.
 
 ## Tutorial v4 (v5 is WIP [#188](https://github.com/piotrwitek/typesafe-actions/issues/188))
 
