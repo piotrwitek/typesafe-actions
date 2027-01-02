@@ -14,6 +14,42 @@ exports[`should correctly assert type with "any" action action (type) should mat
 
 exports[`should correctly assert type with "any" action action (type) should match snapshot 2`] = `"TH.PayloadAction<\\"WITH_PAYLOAD\\", number> | TH.PayloadMetaAction<\\"WITH_PAYLOAD_META\\", number, string>"`;
 
+exports[`should work with an array of async actions and action-creators action (type) should match snapshot 1`] = `"TH.PayloadAction<\\"WITH_PAYLOAD\\", number> | TH.EmptyAction<\\"FETCH_USER_REQUEST\\"> | TH.PayloadAction<\\"FETCH_USER_SUCCESS\\", { firstName: string; lastName: string; }> | TH.PayloadAction<\\"FETCH_USER_FAILURE\\", Error>"`;
+
+exports[`should work with an array of async actions and action-creators actual1 (type) should match snapshot 1`] = `"(TH.EmptyAction<\\"FETCH_USER_REQUEST\\"> | TH.PayloadAction<\\"FETCH_USER_SUCCESS\\", { firstName: string; lastName: string; }> | TH.PayloadAction<\\"FETCH_USER_FAILURE\\", Error>)[]"`;
+
+exports[`should work with an array of async actions and action-creators actual2 (type) should match snapshot 1`] = `"(TH.EmptyAction<\\"FETCH_USER_REQUEST\\"> | TH.PayloadAction<\\"FETCH_USER_SUCCESS\\", { firstName: string; lastName: string; }> | TH.PayloadAction<\\"FETCH_USER_FAILURE\\", Error> | TH.PayloadAction<\\"FETCH_ITEM_REQUEST\\", number> | TH.PayloadAction<\\"FETCH_ITEM_SUCCESS\\", string> | TH.PayloadAction<\\"FETCH_ITEM_FAILURE\\", Error>)[]"`;
+
+exports[`should work with an array of async actions and action-creators actual3 (type) should match snapshot 1`] = `"(TH.EmptyAction<\\"WITH_TYPE_ONLY\\"> | TH.EmptyAction<\\"FETCH_USER_REQUEST\\"> | TH.PayloadAction<\\"FETCH_USER_SUCCESS\\", { firstName: string; lastName: string; }> | TH.PayloadAction<\\"FETCH_USER_FAILURE\\", Error>)[]"`;
+
+exports[`should work with async action action (type) should match snapshot 1`] = `"TH.EmptyAction<\\"FETCH_USER_REQUEST\\"> | TH.PayloadAction<\\"FETCH_USER_SUCCESS\\", { firstName: string; lastName: string; }> | TH.PayloadAction<\\"FETCH_USER_FAILURE\\", Error>"`;
+
+exports[`should work with async action action (type) should match snapshot 2`] = `"TH.EmptyAction<\\"FETCH_USER_REQUEST\\"> | TH.PayloadAction<\\"FETCH_USER_SUCCESS\\", { firstName: string; lastName: string; }> | TH.PayloadAction<\\"FETCH_USER_FAILURE\\", Error>"`;
+
+exports[`should work with async action actual (type) should match snapshot 1`] = `"(TH.EmptyAction<\\"FETCH_USER_REQUEST\\"> | TH.PayloadAction<\\"FETCH_USER_SUCCESS\\", { firstName: string; lastName: string; }> | TH.PayloadAction<\\"FETCH_USER_FAILURE\\", Error>)[]"`;
+
+exports[`should work with async action isActionOf(asyncAction)(failure) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action isActionOf(asyncAction)(request) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action isActionOf(asyncAction)(success) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action isActionOf(asyncAction)(typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action isActionOf(asyncAction, failure) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action isActionOf(asyncAction, request) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action isActionOf(asyncAction, success) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action isActionOf(asyncAction, typeOnlyAction) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action with cancel and mappers action (type) should match snapshot 1`] = `"TH.EmptyAction<\\"FETCH_REQUEST\\"> | TH.PayloadAction<\\"FETCH_SUCCESS\\", string> | TH.PayloadMetaAction<\\"FETCH_FAILURE\\", Error, number> | TH.EmptyAction<\\"FETCH_CANCEL\\">"`;
+
+exports[`should work with async action with cancel and mappers isActionOf(asyncAction, fetchUser.cancel()) (type) should match snapshot 1`] = `"boolean"`;
+
+exports[`should work with async action with cancel and mappers isActionOf(fetchUser, fetchUser.success(1)) (type) should match snapshot 1`] = `"boolean"`;
+
 exports[`should work with multiple action-creator args isActionOf([withTypeOnly, withPayload])(mappedPayloadAction) (type) should match snapshot 1`] = `"boolean"`;
 
 exports[`should work with multiple action-creator args isActionOf([withTypeOnly, withPayload])(payloadAction) (type) should match snapshot 1`] = `"boolean"`;

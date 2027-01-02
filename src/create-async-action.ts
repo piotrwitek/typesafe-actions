@@ -4,6 +4,7 @@ import {
   ActionBuilder,
 } from './type-helpers';
 import { createAction } from './create-action';
+import { tagAsyncAction } from './utils/async-action-tag';
 
 export function throwInvalidAsyncActionArgument(argPosition: number): never {
   throw new Error(
@@ -348,12 +349,12 @@ export function createAsyncAction<
 
     const [request, success, failure, cancel] = results;
 
-    return {
+    return tagAsyncAction({
       request,
       success,
       failure,
       cancel,
-    };
+    });
   }) as AsyncAction<
     TType1,
     TPayload1,

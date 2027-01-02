@@ -1,4 +1,5 @@
 import * as TH from './type-helpers';
+import { createAsyncAction } from './create-async-action';
 import { isActionOf } from './is-action-of';
 
 import { actions } from './type-helpers-fixtures';
@@ -8,6 +9,7 @@ const {
   withPayloadMeta,
   withMappedPayload,
   withMappedPayloadMeta,
+  asyncAction,
 } = actions;
 
 /** HELPERS */
@@ -136,4 +138,135 @@ const $action = [
     // @dts-jest:pass:snap -> TH.PayloadAction<"WITH_PAYLOAD", number> | TH.PayloadMetaAction<"WITH_PAYLOAD_META", number, string>
     action; // => {"payload": 1234, "type": "WITH_PAYLOAD"}
   }
+}
+
+// @dts-jest:group should work with async action
+{
+  const request = asyncAction.request();
+  const success = asyncAction.success({ firstName: 'P', lastName: 'W' });
+  const failure = asyncAction.failure(Error('reason'));
+
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction)(request); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction, request); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction)(success); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction, success); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction)(failure); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction, failure); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction)(typeOnlyAction); // => false
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction, typeOnlyAction); // => false
+
+  const $mixed = [typeOnlyAction, request, payloadAction, success, failure];
+  const actual = $mixed.filter(isActionOf(asyncAction));
+  // @dts-jest:pass:snap -> (TH.EmptyAction<"FETCH_USER_REQUEST"> | TH.PayloadAction<"FETCH_USER_SUCCESS", { firstName: string; lastName: string; }> | TH.PayloadAction<"FETCH_USER_FAILURE", Error>)[]
+  actual; // => [request, success, failure]
+
+  const action: any = success;
+  if (isActionOf(asyncAction, action)) {
+    // @dts-jest:pass:snap -> TH.EmptyAction<"FETCH_USER_REQUEST"> | TH.PayloadAction<"FETCH_USER_SUCCESS", { firstName: string; lastName: string; }> | TH.PayloadAction<"FETCH_USER_FAILURE", Error>
+    action; // => success
+  }
+  if (isActionOf(asyncAction)(action)) {
+    // @dts-jest:pass:snap -> TH.EmptyAction<"FETCH_USER_REQUEST"> | TH.PayloadAction<"FETCH_USER_SUCCESS", { firstName: string; lastName: string; }> | TH.PayloadAction<"FETCH_USER_FAILURE", Error>
+    action; // => success
+  }
+}
+
+// @dts-jest:group should work with async action with cancel and mappers
+{
+  const fetchUser = createAsyncAction(
+    'FETCH_REQUEST',
+    ['FETCH_SUCCESS', (id: number) => `user ${id}`],
+    [
+      'FETCH_FAILURE',
+      (error: Error, meta: number) => error,
+      (error: Error, meta: number) => meta,
+    ],
+    'FETCH_CANCEL'
+  )();
+
+  const action: any = fetchUser.cancel();
+  if (isActionOf(fetchUser, action)) {
+    // @dts-jest:pass:snap -> TH.EmptyAction<"FETCH_REQUEST"> | TH.PayloadAction<"FETCH_SUCCESS", string> | TH.PayloadMetaAction<"FETCH_FAILURE", Error, number> | TH.EmptyAction<"FETCH_CANCEL">
+    action; // => {"type": "FETCH_CANCEL"}
+  }
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(fetchUser, fetchUser.success(1)); // => true
+  // @dts-jest:pass:snap -> boolean
+  isActionOf(asyncAction, fetchUser.cancel()); // => false
+}
+
+// @dts-jest:group should work with an array of async actions and action-creators
+{
+  const fetchItem = createAsyncAction(
+    'FETCH_ITEM_REQUEST',
+    'FETCH_ITEM_SUCCESS',
+    'FETCH_ITEM_FAILURE'
+  )<number, string, Error>();
+  const asyncActions = [
+    asyncAction.request(),
+    asyncAction.success({ firstName: 'P', lastName: 'W' }),
+    asyncAction.failure(Error('reason')),
+  ];
+  const itemActions = [
+    fetchItem.request(1),
+    fetchItem.success('item'),
+    fetchItem.failure(Error('reason')),
+  ];
+  const $mixed = [
+    typeOnlyAction,
+    payloadAction,
+    ...asyncActions,
+    ...itemActions,
+  ];
+
+  const actual1 = $mixed.filter(isActionOf([asyncAction]));
+  // @dts-jest:pass:snap -> (TH.EmptyAction<"FETCH_USER_REQUEST"> | TH.PayloadAction<"FETCH_USER_SUCCESS", { firstName: string; lastName: string; }> | TH.PayloadAction<"FETCH_USER_FAILURE", Error>)[]
+  actual1; // => asyncActions
+
+  const actual2 = $mixed.filter(isActionOf([asyncAction, fetchItem]));
+  // @dts-jest:pass:snap -> (TH.EmptyAction<"FETCH_USER_REQUEST"> | TH.PayloadAction<"FETCH_USER_SUCCESS", { firstName: string; lastName: string; }> | TH.PayloadAction<"FETCH_USER_FAILURE", Error> | TH.PayloadAction<"FETCH_ITEM_REQUEST", number> | TH.PayloadAction<"FETCH_ITEM_SUCCESS", string> | TH.PayloadAction<"FETCH_ITEM_FAILURE", Error>)[]
+  actual2; // => [...asyncActions, ...itemActions]
+
+  const actual3 = $mixed.filter(isActionOf([withTypeOnly, asyncAction]));
+  // @dts-jest:pass:snap -> (TH.EmptyAction<"WITH_TYPE_ONLY"> | TH.EmptyAction<"FETCH_USER_REQUEST"> | TH.PayloadAction<"FETCH_USER_SUCCESS", { firstName: string; lastName: string; }> | TH.PayloadAction<"FETCH_USER_FAILURE", Error>)[]
+  actual3; // => [typeOnlyAction, ...asyncActions]
+
+  const action: any = payloadAction;
+  if (isActionOf([withPayload, asyncAction], action)) {
+    // @dts-jest:pass:snap -> TH.PayloadAction<"WITH_PAYLOAD", number> | TH.EmptyAction<"FETCH_USER_REQUEST"> | TH.PayloadAction<"FETCH_USER_SUCCESS", { firstName: string; lastName: string; }> | TH.PayloadAction<"FETCH_USER_FAILURE", Error>
+    action; // => payloadAction
+  }
+}
+
+// @dts-jest:group should reject invalid async action
+{
+  const getErrorMessage = (fn: () => void): string | undefined => {
+    try {
+      fn();
+    } catch (error) {
+      return error.message;
+    }
+  };
+  const fetchItem = createAsyncAction('REQUEST', 'SUCCESS', 'FAILURE');
+  const { request, success, failure } = asyncAction;
+
+  // @dts-jest:fail
+  isActionOf(fetchItem);
+  // @dts-jest:fail
+  isActionOf({ request, success });
+
+  // not created by `createAsyncAction`
+  // @dts-jest:pass
+  getErrorMessage(() => isActionOf({ request, success, failure })); // => 'Argument contains array with invalid element at index 0, it should be an action-creator instance from "typesafe-actions"'
+  // index points to the element in the passed array
+  // @dts-jest:pass
+  getErrorMessage(() => isActionOf([asyncAction, null as any])); // => 'Argument contains array with empty element at index 1'
 }

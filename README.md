@@ -875,6 +875,10 @@ isActionOf(actionCreator)(action)
 isActionOf([actionCreator1, actionCreator2, ...actionCreatorN], action)
 // with its curried equivalent
 isActionOf([actionCreator1, actionCreator2, ...actionCreatorN])(action)
+// also accepts an async action created by `createAsyncAction` (alone or in an array),
+// matching any of its `request`, `success`, `failure` and `cancel` actions
+isActionOf(asyncAction, action)
+isActionOf([actionCreator, asyncAction])(action)
 ```
 
 Examples:
@@ -908,6 +912,16 @@ if(isActionOf(addTodo, action)) {
 if(isActionOf([addTodo, removeTodo], action)) {
   return iAcceptOnlyTodoType(action.payload);
   // action type is { type: "todos/ADD"; payload: Todo; } | { type: "todos/REMOVE"; payload: Todo; }
+}
+// - async action
+const fetchTodos = createAsyncAction(
+  'todos/FETCH_REQUEST',
+  'todos/FETCH_SUCCESS',
+  'todos/FETCH_FAILURE'
+)<undefined, Todo[], Error>();
+
+if(isActionOf(fetchTodos, action)) {
+  // action type is { type: "todos/FETCH_REQUEST"; } | { type: "todos/FETCH_SUCCESS"; payload: Todo[]; } | { type: "todos/FETCH_FAILURE"; payload: Error; }
 }
 ```
 
