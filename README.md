@@ -760,6 +760,7 @@ createReducer<TState, TRootAction>(initialState)
   .handleAction([actionCreator1, actionCreator2, ...actionCreatorN], reducer)
   .handleType(type, reducer)
   .handleType([type1, type2, ...typeN], reducer)
+  .defaultHandler(reducer)
 ```
 
 Examples:
@@ -804,6 +805,22 @@ const counterReducer = createReducer<State, Action>(0)
   .handleType('ADD', (state, action) => state + action.payload)
   .handleType('INCREMENT', (state, _) => state + 1);
 ```
+
+**Default handler:**
+
+`defaultHandler` ends the chain and handles every action without its own handler, like the `default` branch of a switch reducer. Its `action` argument is narrowed to the remaining unhandled actions, and an error is shown when all actions are already handled.
+```ts
+const loadingReducer = createReducer<boolean, Action>(false)
+  .handleAction([fetchTodos, fetchUsers], () => true)
+  .defaultHandler(() => false);
+
+// clear store on user sign out
+const rootReducer = createReducer<RootState, RootAction>(undefined as any)
+  .handleAction(signOut, (_, action) => appReducer(undefined, action))
+  .defaultHandler((state, action) => appReducer(state, action));
+```
+
+> **TIP:** Like any reducer, the default handler also receives the internal actions Redux dispatches on initialization (e.g. `@@redux/INIT`), which are not part of your `Action` type
 
 **Extend or compose reducers - every operation is completely typesafe:**
 ```ts

@@ -256,3 +256,97 @@ const initialState = 0;
     });
   }
 }
+
+// @dts-jest:group With Default Handler
+{
+  const emptyReducer = createReducer(initialState);
+
+  // action creators
+  const reducer1 = emptyReducer
+    .handleAction(add, (state, action) => state + action.payload)
+    .defaultHandler((state, action) => {
+      // @dts-jest:pass:snap -> number
+      state;
+      // @dts-jest:pass:snap -> T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">
+      action;
+
+      return state - 1;
+    });
+  // @dts-jest:pass:snap -> Record<"ADD", (state: number, action: T.PayloadAction<"ADD", number> | T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">) => number>
+  reducer1.handlers;
+  // @dts-jest:pass
+  Object.keys({ ...reducer1.handlers }); // => ["ADD"]
+  // @dts-jest:pass
+  Object.keys({ ...emptyReducer.handlers }); // => []
+
+  // action types
+  const reducer2 = emptyReducer
+    .handleType(['ADD', 'INCREMENT'], state => state + 1)
+    .defaultHandler((state, action) => {
+      // @dts-jest:pass:snap -> T.EmptyAction<"DECREMENT">
+      action;
+
+      return state - 1;
+    });
+  // @dts-jest:pass:snap -> Record<"ADD" | "INCREMENT", (state: number, action: T.PayloadAction<"ADD", number> | T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">) => number>
+  reducer2.handlers;
+
+  // without other handlers
+  const reducer3 = emptyReducer.defaultHandler((state, action) => {
+    // @dts-jest:pass:snap -> T.PayloadAction<"ADD", number> | T.EmptyAction<"INCREMENT"> | T.EmptyAction<"DECREMENT">
+    action;
+
+    return state - 1;
+  });
+
+  // object map
+  const reducer4 = createReducer(initialState, {
+    ADD: (state, action) => state + action.payload,
+  }).defaultHandler(state => state - 1);
+
+  // run handlers, so that assertions inside them are registered
+  reducer1(0, decrement());
+  reducer2(0, decrement());
+  reducer3(0, decrement());
+
+  // @dts-jest:pass
+  reducer1(0, add(4)); // => 4
+  // @dts-jest:pass
+  reducer2(0, increment()); // => 1
+  // @dts-jest:pass
+  reducer4(0, add(4)); // => 4
+  // @dts-jest:pass
+  reducer4(0, decrement()); // => -1
+  // @dts-jest:pass
+  reducer4(undefined, { type: '@@redux/INIT' } as any); // => -1
+
+  const loadingReducer = createReducer(false)
+    .handleAction([add, increment], () => true)
+    .defaultHandler(() => false);
+  // @dts-jest:pass
+  loadingReducer(false, increment()); // => true
+  // @dts-jest:pass
+  loadingReducer(true, decrement()); // => false
+
+  // original reducer is not affected
+  // @dts-jest:pass
+  emptyReducer(0, decrement()); // => 0
+
+  // ends the chain
+  // @dts-jest:fail:snap -> Property 'handleAction' does not exist on type 'Reducer<number, PayloadAction<"ADD", number> | EmptyAction<"INCREMENT"> | EmptyAction<"DECREMENT">> & { handlers: Record<...>; }'.
+  reducer1.handleAction;
+  // @dts-jest:fail:snap -> Property 'defaultHandler' does not exist on type 'Reducer<number, PayloadAction<"ADD", number> | EmptyAction<"INCREMENT"> | EmptyAction<"DECREMENT">> & { handlers: Record<...>; }'.
+  reducer1.defaultHandler;
+
+  // not available when all actions are already handled
+  const exhaustiveReducer = emptyReducer.handleAction(
+    [add, increment, decrement],
+    state => state
+  );
+  // @dts-jest:fail:snap -> Argument of type '() => number' is not assignable to parameter of type 'never'.
+  exhaustiveReducer.defaultHandler(() => 0);
+
+  // has to return a valid state
+  // @dts-jest:fail:snap -> Type 'string' is not assignable to type 'number'.
+  emptyReducer.defaultHandler(() => 'invalid');
+}
