@@ -24,6 +24,11 @@ export type HandleActionChainApi<
         (state: TState, action: TRootAction) => TState
       >;
       handleAction: HandleActionChainApi<TState, TOutputAction, TRootAction>;
+      defaultHandler: DefaultHandlerChainApi<
+        TState,
+        TOutputAction,
+        TRootAction
+      >;
     }
   : Reducer<TState, TRootAction> & {
       handlers: Record<
@@ -50,6 +55,11 @@ export type HandleTypeChainApi<
         (state: TState, action: TRootAction) => TState
       >;
       handleType: HandleTypeChainApi<TState, TOutputAction, TRootAction>;
+      defaultHandler: DefaultHandlerChainApi<
+        TState,
+        TOutputAction,
+        TRootAction
+      >;
     }
   : Reducer<TState, TRootAction> & {
       handlers: Record<
@@ -57,6 +67,21 @@ export type HandleTypeChainApi<
         (state: TState, action: TRootAction) => TState
       >;
     };
+
+export type DefaultHandlerChainApi<
+  TState,
+  TInputAction extends Action,
+  TRootAction extends Action
+> = (
+  reducer: [TInputAction] extends [never]
+    ? never // all actions are already handled
+    : (state: TState, action: TInputAction) => TState
+) => Reducer<TState, TRootAction> & {
+  handlers: Record<
+    Exclude<TRootAction, TInputAction>['type'],
+    (state: TState, action: TRootAction) => TState
+  >;
+};
 
 type GetAction<
   TAction extends Action,
@@ -129,10 +154,25 @@ export function createReducer<TState, TRootAction extends Action = RootAction>(
     | HandleActionChainApi<TState, TRootAction, TRootAction>
     | HandleTypeChainApi<TState, TRootAction, TRootAction>;
 
+  const defaultHandler = ((
+    reducer: (state: TState, action: TRootAction) => TState
+  ) => {
+    const reducerWithDefault: Reducer<TState, TRootAction> = (
+      state = initialState,
+      action
+    ) =>
+      handlers.hasOwnProperty(action.type)
+        ? rootReducer(state, action)
+        : reducer(state, action);
+
+    return Object.assign(reducerWithDefault, { handlers: { ...handlers } });
+  }) as DefaultHandlerChainApi<TState, TRootAction, TRootAction>;
+
   const chainApi = Object.assign(rootReducer, {
     handlers: { ...handlers },
     handleAction: reducerHandler,
     handleType: reducerHandler,
+    defaultHandler,
   }) as Reducer<TState, TRootAction> &
     Readonly<{
       handlers: InitialHandler<TState, RootAction>;
@@ -142,6 +182,9 @@ export function createReducer<TState, TRootAction extends Action = RootAction>(
       handleType: [unknown] extends [TRootAction]
         ? any
         : HandleTypeChainApi<TState, TRootAction, TRootAction>;
+      defaultHandler: [unknown] extends [TRootAction]
+        ? any
+        : DefaultHandlerChainApi<TState, TRootAction, TRootAction>;
     }>;
 
   return chainApi;

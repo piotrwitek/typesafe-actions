@@ -41,3 +41,23 @@ exports[`With Action Types counterReducer2.handlers (type) should match snapshot
 exports[`With Action Types counterReducer3.handlers (type) should match snapshot 1`] = `"Record<\\"ADD\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
 
 exports[`With Action Types counterReducer4.handlers (type) should match snapshot 1`] = `"Record<\\"INCREMENT\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
+
+exports[`With Default Handler action (type) should match snapshot 1`] = `"T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">"`;
+
+exports[`With Default Handler action (type) should match snapshot 2`] = `"T.EmptyAction<\\"DECREMENT\\">"`;
+
+exports[`With Default Handler action (type) should match snapshot 3`] = `"T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">"`;
+
+exports[`With Default Handler emptyReducer.defaultHandler(() => 'invalid') (type) should match snapshot 1`] = `"Type 'string' is not assignable to type 'number'."`;
+
+exports[`With Default Handler exhaustiveReducer.defaultHandler(() => 0) (type) should match snapshot 1`] = `"Argument of type '() => number' is not assignable to parameter of type 'never'."`;
+
+exports[`With Default Handler reducer1.defaultHandler (type) should match snapshot 1`] = `"Property 'defaultHandler' does not exist on type 'Reducer<number, PayloadAction<\\"ADD\\", number> | EmptyAction<\\"INCREMENT\\"> | EmptyAction<\\"DECREMENT\\">> & { handlers: Record<...>; }'."`;
+
+exports[`With Default Handler reducer1.handleAction (type) should match snapshot 1`] = `"Property 'handleAction' does not exist on type 'Reducer<number, PayloadAction<\\"ADD\\", number> | EmptyAction<\\"INCREMENT\\"> | EmptyAction<\\"DECREMENT\\">> & { handlers: Record<...>; }'."`;
+
+exports[`With Default Handler reducer1.handlers (type) should match snapshot 1`] = `"Record<\\"ADD\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
+
+exports[`With Default Handler reducer2.handlers (type) should match snapshot 1`] = `"Record<\\"ADD\\" | \\"INCREMENT\\", (state: number, action: T.PayloadAction<\\"ADD\\", number> | T.EmptyAction<\\"INCREMENT\\"> | T.EmptyAction<\\"DECREMENT\\">) => number>"`;
+
+exports[`With Default Handler state (type) should match snapshot 1`] = `"number"`;
